@@ -1,0 +1,4 @@
+
+# Dependencies and generated cache
+**/node_modules/
+**/.cache/
