@@ -11,7 +11,7 @@ export const WORDS: [string, number, number][] = [
   ['He',22.0,22.3],['smiled',22.3,22.8],['back',22.8,23.2],['and',23.2,23.4],['continued',23.4,24.1],['on',24.1,24.3],['his',24.3,24.5],['way.',24.5,25.0],
   ['Sometimes,',25.2,25.9],['one',25.9,26.2],['small',26.2,26.7],['act',26.7,27.0],['of',27.0,27.15],['kindness',27.15,27.8],['can',27.8,28.0],['change',28.0,28.5],['someone’s',28.5,29.1],['day.',29.1,29.8]
 ];
-export const CAPS: [number, number][] = [[0,7],[8,17],[18,25],[26,33],[34,40],[41,47],[48,55],[56,64]];
+export const CAPS: [number, number][] = [[0,2],[3,5],[6,8],[9,11],[12,14],[15,17],[18,20],[21,23],[24,26],[27,29],[30,32],[33,35],[36,38],[39,41],[42,44],[45,47],[48,50],[51,53],[54,56],[57,59],[60,62],[63,64]];
 export const SHOT_START: Record<string, number> = {intro:0, problem:120, notice:240, crossing:420, thanks:660};
 export const SHOT_REAL: Record<string, number> = {intro:0, problem:4, notice:8, crossing:14, thanks:22};
 export const WORDS_REAL = WORDS;
