@@ -1,6 +1,4 @@
-import {Wally} from '../chars/Wally';
 // BASIC render composition for the free kit: simple light rig + characters + set + captions.
-// (The premium version adds ink outlines, grading, AO, bloom, depth of field — not included.)
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig, Audio, staticFile} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
@@ -15,9 +13,8 @@ import {WORDS, CAPS} from '@story/timeline';
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
 export {TOTAL};
 
-const Rig: React.FC<{c: Cam}> = ({c}) => { const {camera} = useThree(); camera.layers.enableAll(); applyCam(camera as THREE.PerspectiveCamera, c); return null; };   // characters live on a separate layer (NOINK)
+const Rig: React.FC<{c: Cam}> = ({c}) => { const {camera} = useThree(); camera.layers.enableAll(); applyCam(camera as THREE.PerspectiveCamera, c); return null; };
 
-/** one warm key sun (casts shadows) + cool sky fill + a little ambient — see references/07_BASIC_LIGHT.md */
 const Lights: React.FC<{at: THREE.Vector3}> = ({at}) => {
   const L = LOOK_LIGHT, target = React.useMemo(() => new THREE.Object3D(), []);
   target.position.set(at.x, 0, at.z);
@@ -30,35 +27,37 @@ const Lights: React.FC<{at: THREE.Vector3}> = ({at}) => {
   </>);
 };
 
-/** captions: 1-3 words, white heavy + black outline, centred at 70 % height */
+/** Short, readable 2–3 word captions in a compact lower-third pill. */
 const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width, height}) => {
   const t = f / 30; let ci = -1;
   for (let i = 0; i < CAPS.length; i++) if (WORDS[CAPS[i][0]][1] <= t) ci = i;
   if (ci < 0) return null;
-  const [a, b] = CAPS[ci], end = WORDS[b][2] + 0.6, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
+  const [a, b] = CAPS[ci], end = WORDS[b][2] + 0.25, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
   if (t > Math.min(end, next)) return null;
-  const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').toLowerCase(), k = width / 1080;
-  return <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.7, transform: 'translateY(-50%)', textAlign: 'center', fontFamily: 'Impact, "Arial Black", sans-serif',
-    fontSize: 74 * k, color: '#fff', WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', padding: `0 ${50 * k}px`}}>{txt}</div>;
+  const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').toUpperCase(), k = width / 1080;
+  return <div style={{position:'absolute',left:'7%',right:'7%',top:height*0.79,transform:'translateY(-50%)',display:'flex',justifyContent:'center',pointerEvents:'none'}}>
+    <div style={{maxWidth:'100%',padding:`${13*k}px ${28*k}px`,borderRadius:999,background:'rgba(8,12,20,0.78)',border:`${2*k}px solid rgba(255,255,255,0.8)`,
+      color:'#fff',fontFamily:'Impact, "Arial Black", sans-serif',fontSize:58*k,lineHeight:1.08,letterSpacing:`${1.5*k}px`,textAlign:'center',
+      WebkitTextStroke:`${1.5*k}px #111`,paintOrder:'stroke fill',textShadow:`0 ${3*k}px ${5*k}px rgba(0,0,0,0.9)`,whiteSpace:'nowrap'}}>{txt}</div>
+  </div>;
 };
 
 export const Video: React.FC = () => {
   const fr = useCurrentFrame(), {width, height} = useVideoConfig(), rt = fr / 30, f = warp(rt) * 30;
   const d = useSetData(), st = stage(f), cc = camAt(rt), cam = cc.p, vel = velocities(f, st), fl = flashAt(rt);
   return (
-    <AbsoluteFill style={{backgroundColor: '#000'}}>
+    <AbsoluteFill style={{backgroundColor:'#000'}}>
       {AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
-      <ThreeCanvas width={width} height={height} shadows camera={{fov: 38, near: 0.05, far: 450}}>
+      <ThreeCanvas width={width} height={height} shadows camera={{fov:38,near:0.05,far:450}}>
         <color attach="background" args={[LOOK_SKY.day.cap]} />
         <Rig c={cc} />
         <Lights at={cc.anchor} />
-          <Wally frame={f} position={[0, 0, 7.4]} />
         <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod="day" />
-        {st.people.map((p, i) => <Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}
+        {st.people.map((p,i)=><Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}
         <SetAfter d={d} f={f} st={st} cam={cam} vel={vel} tod="day" />
       </ThreeCanvas>
-      {fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
+      {fl>0 && <AbsoluteFill style={{backgroundColor:'#fff',opacity:fl}} />}
       <Caption f={fr} width={width} height={height} />
     </AbsoluteFill>
   );
