@@ -25,7 +25,7 @@ export function stage(f: number): Stage {
     case 'notice': {
       // He walks over to her instead of waving from a fixed spot.
       const t=lf/90;
-      P.push({who:'youngman',p:[lerp(-1.15,0.05,t),0,lerp(7.4,7.55,t)],...seq(lf,[[0,'walk','worried'],[90,'present','happy']]),basket:lf>=90});
+      P.push({who:'youngman',p:[lerp(-1.15,0.05,t),0,lerp(7.4,7.55,t)],...seq(lf,[[0,'walk','worried'],[90,'present','happy']]),basket:lf>=34});
       P.push({who:'grandma',p:[0.8,0,7.6],...seq(lf,[[0,'idle','worried'],[65,'lookSide','worried']])}); break;
     }
     case 'crossing': {
