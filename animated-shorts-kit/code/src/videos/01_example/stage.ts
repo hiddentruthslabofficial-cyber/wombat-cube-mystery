@@ -37,7 +37,7 @@ export function stage(f: number): Stage {
       // They have reached the far side; he gives a goodbye wave and leaves.
       const t=lf/346;
       P.push({who:'youngman',p:[lerp(4.1,5.4,t),0,lerp(8.7,9.1,t)],...seq(lf,[[0,'present','happy'],[60,'wave','happy'],[180,'walk','happy']]),gaze:'cam'});
-      P.push({who:'grandma',p:[2.3,0,8.85],...seq(lf,[[0,'cheer','happy'],[70,'idle','happy']]),basket:true}); break;
+      P.push({who:'grandma',p:[2.3,0,11.8],...seq(lf,[[0,'cheer','happy'],[70,'idle','happy']]),basket:true}); break;
     }
   }
   autoGaze(P,Mt);
