@@ -13,31 +13,31 @@ export function stage(f: number): Stage {
   switch (s.name) {
     case 'intro': {
       P.push({who:'youngman',p:[-0.6,0,7.4],...seq(lf,[[0,'idle','happy'],[45,'present','proud']]),gaze:'cam'});
-      P.push({who:'grandma',p:[0.8,0,7.6],act:'idle',expr:'worried'}); break;
+      P.push({who:'grandma',p:[0.8,0,7.6],act:'idle',expr:'worried',basket:true}); break;
     }
     case 'problem': {
       // The woman is stranded; the young man notices her from nearby.
       const t=lf/196;
       P.push({who:'youngman',p:[lerp(-0.6,-1.15,t),0,7.4],...seq(lf,[[0,'lookSide','worried'],[55,'think','worried']])});
-      P.push({who:'grandma',p:[0.8,0,7.6],...seq(lf,[[0,'tired','tired'],[45,'lookSide','worried']])}); break;
+      P.push({who:'grandma',p:[0.8,0,7.6],...seq(lf,[[0,'tired','tired'],[45,'lookSide','worried']]),basket:lf<105}); break;
     }
     case 'notice': {
       // He walks over to her instead of waving from a fixed spot.
       const t=lf/224;
-      P.push({who:'youngman',p:[lerp(-1.15,0.05,t),0,lerp(7.4,7.55,t)],...seq(lf,[[0,'walk','worried'],[55,'present','happy']])});
+      P.push({who:'youngman',p:[lerp(-1.15,0.05,t),0,lerp(7.4,7.55,t)],...seq(lf,[[0,'walk','worried'],[55,'slump','worried'],[115,'present','happy']]),basket:lf>=115});
       P.push({who:'grandma',p:[0.8,0,7.6],...seq(lf,[[0,'idle','worried'],[65,'lookSide','worried']])}); break;
     }
     case 'crossing': {
       // Both characters visibly travel together across the street.
       const t=lf/309;
-      P.push({who:'youngman',p:[lerp(0.05,3.15,t),0,lerp(7.55,8.7,t)],...seq(lf,[[0,'walk','happy'],[75,'cheer','happy']])});
-      P.push({who:'grandma',p:[lerp(0.8,3.9,t),0,lerp(7.6,8.85,t)],...seq(lf,[[0,'walk','worried'],[80,'cheer','happy']])}); break;
+      P.push({who:'youngman',p:[lerp(0.05,3.15,t),0,lerp(7.55,8.7,t)],...seq(lf,[[0,'walk','happy'],[75,'walk','happy']]),basket:true});
+      P.push({who:'grandma',p:[lerp(0.8,3.9,t),0,lerp(7.6,8.85,t)],...seq(lf,[[0,'walk','worried'],[80,'walk','happy']])}); break;
     }
     case 'thanks': {
       // They have reached the far side; he gives a goodbye wave and leaves.
       const t=lf/346;
-      P.push({who:'youngman',p:[lerp(3.15,5.1,t),0,lerp(8.7,9.1,t)],...seq(lf,[[0,'idle','happy'],[60,'walk','happy'],[180,'wave','happy']]),gaze:'cam'});
-      P.push({who:'grandma',p:[3.9,0,8.85],...seq(lf,[[0,'cheer','happy'],[70,'idle','happy']])}); break;
+      P.push({who:'youngman',p:[lerp(3.15,5.1,t),0,lerp(8.7,9.1,t)],...seq(lf,[[0,'present','happy'],[60,'wave','happy'],[180,'walk','happy']]),gaze:'cam'});
+      P.push({who:'grandma',p:[3.9,0,8.85],...seq(lf,[[0,'cheer','happy'],[70,'idle','happy']]),basket:true}); break;
     }
   }
   autoGaze(P,Mt);
