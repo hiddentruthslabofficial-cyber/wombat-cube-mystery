@@ -12,19 +12,20 @@ export function stage(f: number): Stage {
   // Keep traffic props out of the foreground camera lane so vehicles cannot cover the story characters.
   switch (s.name) {
     case 'intro': {
-      P.push({who:'youngman',p:[-0.6,0,7.4],...seq(lf,[[0,'idle','happy'],[45,'present','proud']]),gaze:'cam'});
-      P.push({who:'grandma',p:[0.8,0,7.6],act:'idle',expr:'worried',basket:true}); break;
+      const t=lf/210;
+      P.push({who:'youngman',p:[lerp(-1.8,-0.6,t),0,7.4],...seq(lf,[[0,'walk','neutral'],[180,'lookSide','worried']])});
+      P.push({who:'grandma',p:[0.8,0,7.6],...seq(lf,[[0,'tired','worried'],[150,'lookSide','worried']]),basket:true}); break;
     }
     case 'problem': {
       // The woman is stranded; the young man notices her from nearby.
       const t=lf/196;
       P.push({who:'youngman',p:[lerp(-0.6,-1.15,t),0,7.4],...seq(lf,[[0,'lookSide','worried'],[55,'think','worried']])});
-      P.push({who:'grandma',p:[0.8,0,7.6],...seq(lf,[[0,'tired','tired'],[45,'lookSide','worried']]),basket:lf<105}); break;
+      P.push({who:'grandma',p:[0.8,0,7.6],...seq(lf,[[0,'tired','tired'],[20,'lookSide','worried']]),basket:lf<20}); break;
     }
     case 'notice': {
       // He walks over to her instead of waving from a fixed spot.
-      const t=lf/224;
-      P.push({who:'youngman',p:[lerp(-1.15,0.05,t),0,lerp(7.4,7.55,t)],...seq(lf,[[0,'walk','worried'],[55,'slump','worried'],[115,'present','happy']]),basket:lf>=115});
+      const t=lf/90;
+      P.push({who:'youngman',p:[lerp(-1.15,0.05,t),0,lerp(7.4,7.55,t)],...seq(lf,[[0,'walk','worried'],[90,'present','happy']]),basket:lf>=90});
       P.push({who:'grandma',p:[0.8,0,7.6],...seq(lf,[[0,'idle','worried'],[65,'lookSide','worried']])}); break;
     }
     case 'crossing': {
