@@ -24,13 +24,13 @@ export function stage(f: number): Stage {
     case 'notice': {
       // He walks over to her instead of waving from a fixed spot.
       const t=lf/224;
-      P.push({who:'youngman',p:[lerp(-1.15,0.05,t),0,lerp(7.4,7.55,t)],...seq(lf,[[0,'walk','worried'],[55,'present','kind']])});
+      P.push({who:'youngman',p:[lerp(-1.15,0.05,t),0,lerp(7.4,7.55,t)],...seq(lf,[[0,'walk','worried'],[55,'present','happy']])});
       P.push({who:'grandma',p:[0.8,0,7.6],...seq(lf,[[0,'idle','worried'],[65,'lookSide','worried']])}); break;
     }
     case 'crossing': {
       // Both characters visibly travel together across the street.
       const t=lf/309;
-      P.push({who:'youngman',p:[lerp(0.05,3.15,t),0,lerp(7.55,8.7,t)],...seq(lf,[[0,'walk','kind'],[75,'cheer','grin']])});
+      P.push({who:'youngman',p:[lerp(0.05,3.15,t),0,lerp(7.55,8.7,t)],...seq(lf,[[0,'walk','happy'],[75,'cheer','happy']])});
       P.push({who:'grandma',p:[lerp(0.8,3.9,t),0,lerp(7.6,8.85,t)],...seq(lf,[[0,'walk','worried'],[80,'cheer','happy']])}); break;
     }
     case 'thanks': {
