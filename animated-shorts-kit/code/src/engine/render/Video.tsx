@@ -49,7 +49,7 @@ export const Video: React.FC = () => {
     <AbsoluteFill style={{backgroundColor:'#000'}}>
       {AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
-      <ThreeCanvas width={width} height={height} shadows camera={{fov:38,near:0.05,far:450}}>
+      <ThreeCanvas width={width} height={height} shadows camera={{fov:38,near:0.05,far:450}} style={{filter:'saturate(1.14) contrast(1.07)'}}>
         <color attach="background" args={[LOOK_SKY.day.cap]} />
         <Rig c={cc} />
         <Lights at={cc.anchor} />
@@ -57,6 +57,7 @@ export const Video: React.FC = () => {
         {st.people.map((p,i)=><Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}
         <SetAfter d={d} f={f} st={st} cam={cam} vel={vel} tod="day" />
       </ThreeCanvas>
+      <AbsoluteFill style={{pointerEvents:'none',background:'radial-gradient(ellipse at center, transparent 54%, rgba(8,13,24,0.30) 100%), linear-gradient(180deg, rgba(255,190,120,0.10), rgba(20,35,60,0.08))',mixBlendMode:'soft-light'}} />
       {fl>0 && <AbsoluteFill style={{backgroundColor:'#fff',opacity:fl}} />}
       <Caption f={fr} width={width} height={height} />
     </AbsoluteFill>
