@@ -9,7 +9,7 @@ export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: C
 const lerp = (a:number,b:number,t:number) => a+(b-a)*Math.max(0,Math.min(1,t));
 export function stage(f: number): Stage {
   const s = shotAt(f), lf = s.lf, P: PersonP[] = [], K: CarP[] = [], Mt: MeterP[] = [];
-  K.push({p:[6.75,0,9.45],ry:Math.PI,col:'#2f4f6a'},{p:[-6.75,0,9.45],ry:Math.PI,col:'#a8443a'});
+  // Keep traffic props out of the foreground camera lane so vehicles cannot cover the story characters.
   switch (s.name) {
     case 'intro': {
       P.push({who:'youngman',p:[-0.6,0,7.4],...seq(lf,[[0,'idle','happy'],[45,'present','proud']]),gaze:'cam'});
