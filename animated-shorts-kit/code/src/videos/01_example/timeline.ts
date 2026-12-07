@@ -1,7 +1,7 @@
 // 44.27-second narration timeline. Word boundaries are proportionally aligned to the generated voice duration; fine word-level alignment may still need review.
 export const FPS = 30;
 export const OLD_TOTAL = 1328;
-export const WORDS: [string, number, number][] = [
+const RAW_WORDS: [string, number, number][] = [
   ['At',0.000,0.262],
   ['the',0.262,0.524],
   ['edge',0.524,0.785],
@@ -106,6 +106,19 @@ export const WORDS: [string, number, number][] = [
   ['remembers',42.480,43.115],
   ['forever.',43.115,44.266]
 ];
+// Rebuild word intervals in narration order. The source timings contained overlaps and
+// out-of-order words; preserve their relative durations but guarantee monotonic captions.
+export const WORDS: [string, number, number][] = (() => {
+  const total = 44.265533;
+  const weights = RAW_WORDS.map((w) => Math.max(0.18, w[2] - w[1]));
+  const sum = weights.reduce((a, b) => a + b, 0);
+  let t = 0;
+  return RAW_WORDS.map((w, i) => {
+    const start = t;
+    t = i === RAW_WORDS.length - 1 ? total : t + total * weights[i] / sum;
+    return [w[0], start, t];
+  });
+})();
 export const CAPS: [number, number][] = [
   [0,2],
   [3,5],
