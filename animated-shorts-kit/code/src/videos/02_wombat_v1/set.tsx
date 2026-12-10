@@ -30,7 +30,7 @@ const BasketProp: React.FC<{b: BasketP}> = ({b}) => {
     {Array.from({length: fruitCount}, (_, i) => <mesh key={'fruit'+i} geometry={basketFruitGeo} material={fruitMats[i % fruitMats.length]} position={[-0.2 + (i % 3) * 0.19, 0.39 + (i % 2) * 0.035, (i % 2 ? 0.08 : -0.08)]} rotation={[0, (b.spin ?? 0) + i * 0.7, 0]} castShadow />)}
   </group>;
 };
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'audio/02_wombat_v1_voice.wav', bed: null};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'audio/voice.wav', bed: null};
 export const useSetData = () => useMats();
 type P = {d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 export const SetBefore: React.FC<P> = ({d, f, st, tod}) => (<>
