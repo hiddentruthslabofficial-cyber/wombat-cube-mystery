@@ -1,14 +1,28 @@
-// TEMPLATE camera: one continuous take per beat; keys name a subject + size + angle, the engine solves the framing.
+// Six purposeful camera beats for the basket-rescue story.
+// All cut positions are provisional previsualization marks until the narration WAV exists.
 import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
-import {T} from '../../engine/core/clock';
 import {SHOT_REAL as R} from './timeline';
-export const PROPS: Props = {};
-export const TAKES: Take[] = [
-  {name: 'intro', why: 'two people on the downtown sidewalk, push in on him', keys: [
-    K(R.intro, ['youngman', 'grandma'], 'FS', 20, 8, 44, {push: 1.05}),
-    K(T('intro', 'test'), 'youngman', 'MS', 15, 4, 40, {move: 'arc', lead: 0.3, dur: 0.8, push: 1.05})]},
-  {name: 'wave', why: 'cut: close on the wave', keys: [K(R.wave, 'arms:youngman', 'MCU', -20, 2, 40, {push: 1.06})]},
+export const PROPS:Props={};
+export const TAKES:Take[]=[
+ {name:'hook',why:'Open in motion: track the runner, then punch in on the crowd accusing him.',keys:[
+  K(R.hook,['youngman','grandma'],'FS',18,7,42,{push:1.06}),
+  K(R.hook+2.1,'youngman','MS',12,5,38,{move:'dolly',lead:0.2,dur:0.65,push:1.08})]},
+ {name:'setup',why:'Reveal the snapped handle and the woman stumbling at the curb.',keys:[
+  K(R.setup,'grandma','MCU',-24,4,38,{push:1.07}),
+  K(R.setup+1.8,'basket','CU',-12,2,34,{push:1.08})]},
+ {name:'pressure',why:'Side-track the rolling basket and keep the approaching danger legible.',keys:[
+  K(R.pressure,['youngman','basket'],'FS',-8,5,42,{move:'arc',lead:0.25,dur:1.0,push:1.05}),
+  K(R.pressure+3.0,'youngman','MS',-18,4,38,{move:'dolly',lead:0.2,dur:0.7,push:1.07})]},
+ {name:'rescue',why:'Drop to pavement level for the lunge and catch; hold the readable payoff.',keys:[
+  K(R.rescue,['youngman','basket'],'FS',-10,2,36,{push:1.08}),
+  K(R.rescue+2.8,'youngman','MCU',10,3,34,{move:'pullpush',lead:0.2,dur:0.55,push:1.06})]},
+ {name:'reveal',why:'Close on the broken handle, then the gentle handoff and her relief.',keys:[
+  K(R.reveal,'basket','CU',-12,3,34,{push:1.08}),
+  K(R.reveal+2.0,['youngman','grandma'],'MS',16,5,40,{move:'arc',lead:0.2,dur:0.8,push:1.05})]},
+ {name:'payoff',why:'Let the crowd reaction and gratitude land in a composed final two-shot.',keys:[
+  K(R.payoff,['youngman','grandma'],'MS',28,6,40,{push:1.07}),
+  K(R.payoff+2.3,'grandma','MCU',-10,4,36,{push:1.05})]}
 ];
-export const KICKS: Kick[] = [];
-export const WHIPS: Whip[] = [];
-export const FLASHES: Flash[] = [];
+export const KICKS:Kick[]=[];
+export const WHIPS:Whip[]=[];
+export const FLASHES:Flash[]=[];
