@@ -1,0 +1,5 @@
+[hook] Everyone thought the young man was stealing the old woman's basket.
+[setup] He had spotted it slipping from her hand, but she kept walking through the crowded street.
+[pressure] He hurried after her while strangers stared, ready to stop him.
+[reveal] Then he caught up, placed the basket gently in her hands, and pointed to the broken handle.
+[payoff] The woman smiled, but he was already walking away. Sometimes the kindest people are the ones who never wait to be thanked.
