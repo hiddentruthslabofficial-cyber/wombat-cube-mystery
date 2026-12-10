@@ -5,10 +5,12 @@ on:
     paths:
       - "animated-shorts-kit/code/**"
       - ".github/workflows/cinematic-quality.yml"
+      - ".github/workflows/youtube-upload.yml"
   pull_request:
     paths:
       - "animated-shorts-kit/code/**"
       - ".github/workflows/cinematic-quality.yml"
+      - ".github/workflows/youtube-upload.yml"
   workflow_dispatch:
 
 permissions:
