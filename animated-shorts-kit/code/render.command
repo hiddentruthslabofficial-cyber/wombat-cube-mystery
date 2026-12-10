@@ -55,7 +55,7 @@ case "$MODE" in
   preview)
     run_checks
     npx remotion render src/index.ts Preview "out/${VIDEO}_preview.mp4" --codec h264 --concurrency=2
-    python3 src/engine/tools/analyze_video.py "out/${VIDEO}_preview.mp4"
+    python3 src/engine/tools/analyze_video.py "out/${VIDEO}_preview.mp4" --width 540 --height 960
     ;;
   full)
     run_checks
