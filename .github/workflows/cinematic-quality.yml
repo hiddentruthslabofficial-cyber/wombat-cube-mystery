@@ -74,6 +74,9 @@ jobs:
       - name: Render final cinematic Short
         run: npm run render:cinematic
 
+      - name: Analyze rendered video and audio
+        run: python3 src/engine/tools/analyze_video.py out/02_wombat_v1_full.mp4
+
       - name: Upload verified video artifact
         uses: actions/upload-artifact@v4
         with:
