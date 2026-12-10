@@ -77,6 +77,7 @@ def main() -> None:
     PUBLIC_AUDIO.mkdir(parents=True, exist_ok=True)
     out_audio = PUBLIC_AUDIO / "02_wombat_v1_voice.wav"
     sf.write(out_audio, audio, sample_rate, subtype="PCM_16")
+    sf.write(PUBLIC_AUDIO / "voice.wav", audio, sample_rate, subtype="PCM_16")
     duration = len(audio) / sample_rate
 
     shot_real = {}
