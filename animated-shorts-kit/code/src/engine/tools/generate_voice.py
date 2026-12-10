@@ -81,9 +81,9 @@ def main() -> None:
 
     shot_real = {}
     cursor = 0
-    for label, body in sections:
+    for (label, _), words in zip(sections, section_words):
         shot_real[label] = spans[cursor][0]
-        cursor += len(re.findall(r"\S+", body))
+        cursor += len(words)
     if any(shot_real[k] >= shot_real[n] for k, n in zip(list(shot_real)[:-1], list(shot_real)[1:])):
         raise SystemExit("Story beat timestamps are not strictly increasing")
 
