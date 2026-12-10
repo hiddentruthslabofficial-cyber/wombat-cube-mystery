@@ -5,11 +5,11 @@ import {SHOT_REAL as R} from './timeline';
 export const PROPS:Props={};
 export const TAKES:Take[]=[
  {name:'hook',why:'Open in motion: track the runner, then punch in on the crowd accusing him.',keys:[
-  K(R.hook,['youngman','grandma'],'EWS',90,7,42,{push:1.0,pan:true}),
-  K(R.hook+1.4,['youngman','shopper','shopper2','man'],'EWS',90,5,42,{move:'dolly',lead:0.2,dur:0.65,push:1.02,pan:true})]},
+  K(R.hook,['youngman','grandma'],'EWS',-90,7,42,{push:1.0,pan:true}),
+  K(R.hook+1.4,['youngman','shopper','shopper2','man'],'EWS',-90,5,42,{move:'dolly',lead:0.2,dur:0.65,push:1.02,pan:true})]},
  {name:'setup',why:'Reveal the snapped handle and the woman stumbling at the curb.',keys:[
   K(R.setup,'grandma','MCU',-24,4,38,{push:1.07}),
-  K(R.setup+1.8,['youngman','grandma'],'MS',-12,5,40,{push:1.03})]},
+  K(R.setup+1.8,'youngman','MS',-90,5,40,{push:1.03})]},
  {name:'pressure',why:'Side-track the rolling basket and keep the approaching danger legible.',keys:[
   K(R.pressure,['youngman','grandma'],'FS',-8,5,42,{move:'arc',lead:0.25,dur:1.0,push:1.05}),
   K(R.pressure+2.0,'youngman','MS',-18,4,38,{move:'dolly',lead:0.2,dur:0.7,push:1.07})]},
