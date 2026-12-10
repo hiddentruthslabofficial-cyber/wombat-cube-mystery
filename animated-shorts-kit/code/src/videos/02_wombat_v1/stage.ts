@@ -25,14 +25,14 @@ export function stage(f: number): Stage {
   };
   switch(s.name){
     case 'hook': {
-      P.push({who:'youngman',p:[mix(-3.0,1.4,t),0,7.0],view:'side',...seq(lf,[[0,'run','worried']])});
+      P.push({who:'youngman',p:[mix(-3.0,1.4,t),0,8.0],view:'side',...seq(lf,[[0,'run','worried']])});
       P.push({who:'grandma',p:[2.25,0,6.4],basket:lf<26,...seq(lf,[[0,'stumble','worried']])});
       basket=lf<26?undefined:{p:[mix(1.35,2.65,(lf-26)/Math.max(1,s.len-26)),0.12,7.18],ry:0.25,roll:mix(0.05,0.85,t),broken:true,fruit:4,spin:lf*0.09};
       crowd(false); break;
     }
     case 'setup': {
       P.push({who:'youngman',p:[mix(1.4,3.2,t),0,mix(7.0,8.4,t)],view:'side',...seq(lf,[[0,'run','worried']])});
-      P.push({who:'grandma',p:[2.25,0,6.4],...seq(lf,[[0,'stumble','worried'],[95,'slump','worried']])});
+      P.push({who:'grandma',p:[-1.2,0,6.4],...seq(lf,[[0,'stumble','worried'],[95,'slump','worried']])});
       basket={p:[mix(2.65,4.35,t),0.12,mix(7.18,8.5,t)],ry:mix(0.85,1.4,t),roll:mix(0.85,1.1,t),broken:true,fruit:4,spin:lf*0.1};
       crowd(false); break;
     }
@@ -48,18 +48,18 @@ export function stage(f: number): Stage {
       P.push({who:'grandma',p:[2.25,0,6.4],...seq(lf,[[0,'stumble','worried'],[120,'lookSide','worried']])});
       basket={p:[mix(5.05,4.35,t),0.12,mix(10.0,9.9,t)],ry:1.3,roll:mix(1.3,0.05,t),broken:true,fruit:2,spilled:true,spin:lf*0.16};
       K.push({p:[mix(8.2,7.4,t),0,mix(11.3,10.8,t)],ry:Math.PI,col:'#b84b3d'});
-      crowd(false); break;
+      break;
     }
     case 'reveal': {
-      P.push({who:'youngman',p:[mix(4.35,3.0,t),0,9.7],...seq(lf,[[0,'present','worried'],[65,'present','happy']])});
+      P.push({who:'youngman',p:[mix(4.35,3.8,t),0,6.4],...seq(lf,[[0,'present','worried'],[65,'present','happy']])});
       P.push({who:'grandma',p:[2.25,0,6.4],...seq(lf,[[0,'lookSide','worried'],[70,'cheer','happy']])});
-      basket={p:[mix(4.35,2.75,t),0.12,9.8],ry:0,broken:true,fruit:3,spin:lf*0.03};
+      basket={p:[mix(4.35,2.75,t),0.12,6.4],ry:0,broken:true,fruit:3,spin:lf*0.03};
       crowd(true); break;
     }
     case 'payoff': {
-      P.push({who:'youngman',p:[3.0,0,9.7],...seq(lf,[[0,'idle','happy'],[70,'wave','happy']])});
+      P.push({who:'youngman',p:[3.8,0,6.4],...seq(lf,[[0,'idle','happy'],[70,'wave','happy']])});
       P.push({who:'grandma',p:[2.25,0,6.4],...seq(lf,[[0,'cheer','happy'],[75,'idle','happy']])});
-      basket={p:[2.75,0.12,9.8],ry:0,broken:true,fruit:3};
+      basket={p:[2.75,0.12,6.4],ry:0,broken:true,fruit:3};
       crowd(true); break;
     }
     default: {
