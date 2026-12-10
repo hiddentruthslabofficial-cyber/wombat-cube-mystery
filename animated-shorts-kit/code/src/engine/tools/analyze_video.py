@@ -67,8 +67,8 @@ if not args.min_seconds <= duration <= args.max_seconds:
 if audio:
     loud = run(["ffmpeg", "-hide_banner", "-i", str(args.video), "-vn", "-af", "volumedetect", "-f", "null", "-"])
     log = loud.stderr
-    mean = re.search(r"mean_volume:\\s*(-?inf|[-\\d.]+) dB", log)
-    peak = re.search(r"max_volume:\\s*(-?inf|[-\\d.]+) dB", log)
+    mean = re.search(r"mean_volume:\s*(-?inf|[-\d.]+) dB", log)
+    peak = re.search(r"max_volume:\s*(-?inf|[-\d.]+) dB", log)
     if mean:
         print("  mean volume   ", mean.group(1), "dB")
         if mean.group(1) == "-inf":
