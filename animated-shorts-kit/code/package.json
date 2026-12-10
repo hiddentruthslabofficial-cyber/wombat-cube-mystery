@@ -10,7 +10,8 @@
     "preview:cinematic": "remotion render src/index.ts Preview out/02_wombat_v1_preview.mp4 --codec h264 --concurrency=2",
     "render:cinematic": "remotion render src/index.ts Video out/02_wombat_v1_full.mp4 --codec h264 --concurrency=2",
     "still": "npm run still:cinematic",
-    "preview": "npm run preview:cinematic"
+    "preview": "npm run preview:cinematic",
+    "analyze:video": "python3 src/engine/tools/analyze_video.py"
   },
   "dependencies": {
     "@react-three/fiber": "^8.18.0",
