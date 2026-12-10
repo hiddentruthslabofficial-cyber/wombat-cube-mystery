@@ -64,7 +64,7 @@ def main() -> None:
         elif start is not None:
             spans.append((start, end))
             start = end = None
-    spoken_words = re.findall(r"\S+", narration)
+    spoken_words = [word for group in section_words for word in group]
     if len(spans) != len(spoken_words):
         phoneme_words = model.tokenizer.phonemize(narration, "en-us").split()
         print("TEXT_WORDS", spoken_words)
