@@ -30,6 +30,13 @@ fi
 
 mkdir -p out
 
+for tool in ffmpeg ffprobe; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "ERROR: $tool is required. Run bash setup.command first." >&2
+    exit 2
+  fi
+done
+
 run_checks() {
   echo "== TypeScript =="
   npx tsc --noEmit -p "$CONFIG"
@@ -48,10 +55,12 @@ case "$MODE" in
   preview)
     run_checks
     npx remotion render src/index.ts Preview "out/${VIDEO}_preview.mp4" --codec h264 --concurrency=2
+    python3 src/engine/tools/analyze_video.py "out/${VIDEO}_preview.mp4"
     ;;
   full)
     run_checks
     npx remotion render src/index.ts Video "out/${VIDEO}_full.mp4" --codec h264 --concurrency=2
+    python3 src/engine/tools/analyze_video.py "out/${VIDEO}_full.mp4"
     ;;
   *)
     echo "Usage: bash render.command [check|still|preview|full]" >&2
