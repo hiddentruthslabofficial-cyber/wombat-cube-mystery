@@ -5,7 +5,7 @@ import {SHOT_REAL as R} from './timeline';
 export const PROPS:Props={};
 export const TAKES:Take[]=[
  {name:'hook',why:'Open in motion: track the runner, then punch in on the crowd accusing him.',keys:[
-  K(R.hook,['youngman','grandma'],'FS',90,7,42,{push:1.06}),
+  K(R.hook,['youngman','grandma'],'FS',45,7,42,{push:1.06}),
   K(R.hook+2.1,'youngman','MS',12,5,38,{move:'dolly',lead:0.2,dur:0.65,push:1.08})]},
  {name:'setup',why:'Reveal the snapped handle and the woman stumbling at the curb.',keys:[
   K(R.setup,'grandma','MCU',-24,4,38,{push:1.07}),
