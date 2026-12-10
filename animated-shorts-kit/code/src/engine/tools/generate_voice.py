@@ -52,6 +52,10 @@ def main() -> None:
             start = end = None
     spoken_words = re.findall(r"\S+", narration)
     if len(spans) != len(spoken_words):
+        phoneme_words = model.tokenizer.phonemize(narration, "en-us").split()
+        print("TEXT_WORDS", spoken_words)
+        print("PHONEME_WORDS", phoneme_words)
+        print("TIMED_SPANS", len(spans))
         raise SystemExit(f"Word/timing mismatch: {len(spoken_words)} words vs {len(spans)} timed spans")
     if len(spans) < 40:
         raise SystemExit(f"Only {len(spans)} timed words; production requires at least 40")
