@@ -18,7 +18,7 @@ export function stage(f: number): Stage {
     case 'hook': {
       const t=lf/120;
       P.push({who:'youngman',p:[mix(-3.0,-0.2,t),0,7.0],...seq(lf,[[0,'walk','worried'],[55,'walk','worried'],[95,'lookSide','worried']])});
-      P.push({who:'grandma',p:[2.2,0,7.7],...seq(lf,[[0,'tired','worried'],[55,'slump','worried']]),gaze:'youngman'});
+      P.push({who:'grandma',p:[2.2,0,7.7],...seq(lf,[[0,'tired','worried'],[55,'slump','worried']])});
       basket={p:[mix(-0.1,0.8,t),0.18,7.2],ry:0.2,fruit:5,spin:lf*0.035};
       break;
     }
