@@ -9,15 +9,15 @@ export const TAKES:Take[]=[
   K(R.hook+2.1,'youngman','MS',12,5,38,{move:'dolly',lead:0.2,dur:0.65,push:1.08})]},
  {name:'setup',why:'Reveal the snapped handle and the woman stumbling at the curb.',keys:[
   K(R.setup,'grandma','MCU',-24,4,38,{push:1.07}),
-  K(R.setup+1.8,'basket','CU',-12,2,34,{push:1.08})]},
+  K(R.setup+1.8,'youngman','MCU',-12,2,34,{push:1.08})]},
  {name:'pressure',why:'Side-track the rolling basket and keep the approaching danger legible.',keys:[
-  K(R.pressure,['youngman','basket'],'FS',-8,5,42,{move:'arc',lead:0.25,dur:1.0,push:1.05}),
+  K(R.pressure,['youngman','grandma'],'FS',-8,5,42,{move:'arc',lead:0.25,dur:1.0,push:1.05}),
   K(R.pressure+3.0,'youngman','MS',-18,4,38,{move:'dolly',lead:0.2,dur:0.7,push:1.07})]},
  {name:'rescue',why:'Drop to pavement level for the lunge and catch; hold the readable payoff.',keys:[
-  K(R.rescue,['youngman','basket'],'FS',-10,2,36,{push:1.08}),
+  K(R.rescue,'youngman','FS',-10,2,36,{push:1.08}),
   K(R.rescue+2.8,'youngman','MCU',10,3,34,{move:'pullpush',lead:0.2,dur:0.55,push:1.06})]},
  {name:'reveal',why:'Close on the broken handle, then the gentle handoff and her relief.',keys:[
-  K(R.reveal,'basket','CU',-12,3,34,{push:1.08}),
+  K(R.reveal,'youngman','CU',-12,3,34,{push:1.08}),
   K(R.reveal+2.0,['youngman','grandma'],'MS',16,5,40,{move:'arc',lead:0.2,dur:0.8,push:1.05})]},
  {name:'payoff',why:'Let the crowd reaction and gratitude land in a composed final two-shot.',keys:[
   K(R.payoff,['youngman','grandma'],'MS',28,6,40,{push:1.07}),
