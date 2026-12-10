@@ -16,7 +16,7 @@ SPEED = 1.05
 OLD_BEATS = {"hook": 0.0, "setup": 4.2, "pressure": 11.0, "rescue": 20.0, "reveal": 29.0, "payoff": 35.0}
 
 def spoken_tokens(body: str) -> list[str]:
-    raw = re.findall(r"\\S+", body)
+    raw = re.findall(r"\S+", body)
     merged = []
     i = 0
     while i < len(raw):
