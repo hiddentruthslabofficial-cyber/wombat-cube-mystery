@@ -13,28 +13,29 @@ const mix=(a:number,b:number,t:number)=>a+(b-a)*clamp(t);
 export function stage(f: number): Stage {
   const s=shotAt(f), lf=s.lf, t=clamp(lf/Math.max(1,s.len)), P:PersonP[]=[], K:CarP[]=[], Mt:MeterP[]=[], phones:PhoneP[]=[];
   let basket:BasketP|undefined;
-  const crowd=(ashamed=false)=>{
+  const crowd=(ashamed=false,sideSpread=false)=>{
+    const zs=sideSpread?[5.6,6.4,7.2]:[5.8,5.8,5.8];
     const people:PersonP[]=[
-      {who:'shopper',p:[-2.8,0,5.8],...seq(lf,[[0,ashamed?'shrug':'point',ashamed?'happy':'worried']]),gaze:[0,1,7.4]},
-      {who:'shopper2',p:[0,0,5.8],...seq(lf,[[0,ashamed?'slump':'point','worried']]),gaze:[1,1,7.2]},
-      {who:'man',p:[2.8,0,5.8],...seq(lf,[[0,ashamed?'shrug':'point',ashamed?'happy':'worried']]),gaze:[2,1,7.4]}
+      {who:'shopper',p:[-2.8,0,zs[0]],...seq(lf,[[0,ashamed?'shrug':'point',ashamed?'happy':'worried']]),gaze:[0,1,7.4]},
+      {who:'shopper2',p:[0,0,zs[1]],...seq(lf,[[0,ashamed?'slump':'point','worried']]),gaze:[1,1,7.2]},
+      {who:'man',p:[2.8,0,zs[2]],...seq(lf,[[0,ashamed?'shrug':'point',ashamed?'happy':'worried']]),gaze:[2,1,7.4]}
     ];
     P.push(...people);
-    phones.push({p:[-2.55,ashamed?0.92:1.25,5.95],ry:-0.16,tilt:ashamed?0.12:-0.22});
-    phones.push({p:[3.05,ashamed?0.92:1.25,5.95],ry:0.12,tilt:ashamed?0.12:-0.22});
+    phones.push({p:[-2.55,ashamed?0.92:1.25,zs[0]+0.15],ry:-0.16,tilt:ashamed?0.12:-0.22});
+    phones.push({p:[3.05,ashamed?0.92:1.25,zs[2]+0.15],ry:0.12,tilt:ashamed?0.12:-0.22});
   };
   switch(s.name){
     case 'hook': {
-      P.push({who:'youngman',p:[mix(-3.0,1.4,t),0,8.0],view:'side',...seq(lf,[[0,'run','worried']])});
+      P.push({who:'youngman',p:[mix(-1.4,2.0,t),0,8.0],view:'side',...seq(lf,[[0,'run','worried']])});
       P.push({who:'grandma',p:[2.25,0,6.4],basket:lf<26,...seq(lf,[[0,'stumble','worried']])});
       basket=lf<26?undefined:{p:[mix(1.35,2.65,(lf-26)/Math.max(1,s.len-26)),0.12,7.18],ry:0.25,roll:mix(0.05,0.85,t),broken:true,fruit:4,spin:lf*0.09};
-      crowd(false); break;
+      crowd(false,true); break;
     }
     case 'setup': {
       P.push({who:'youngman',p:[mix(1.4,3.2,t),0,mix(7.0,8.4,t)],view:'side',...seq(lf,[[0,'run','worried']])});
-      P.push({who:'grandma',p:[-1.2,0,6.4],...seq(lf,[[0,'stumble','worried'],[95,'slump','worried']])});
+      P.push({who:'grandma',p:[5.5,0,6.4],...seq(lf,[[0,'stumble','worried'],[95,'slump','worried']])});
       basket={p:[mix(2.65,4.35,t),0.12,mix(7.18,8.5,t)],ry:mix(0.85,1.4,t),roll:mix(0.85,1.1,t),broken:true,fruit:4,spin:lf*0.1};
-      crowd(false); break;
+      break;
     }
     case 'pressure': {
       P.push({who:'youngman',p:[mix(3.2,4.7,t),0,mix(8.4,9.45,t)],view:'side',...seq(lf,[[0,'run','worried']])});
