@@ -1,6 +1,6 @@
-[hook] The crowd was shouting, “Thief!” as a young man sprinted through the street with an old woman's basket.
-[setup] Everyone saw him grab it. Nobody noticed the basket handle had snapped, sending it rolling away while the woman stumbled at the curb.
-[pressure] The young man chased it between startled pedestrians. A car turned into the street. The crowd kept pointing at him, certain they had caught a criminal.
-[escalation] He lunged, slid across the pavement, and caught the basket inches from the moving car. Fruit scattered. He shielded the woman from the rolling wheels and checked that she was safe.
-[reveal] He lifted the broken handle so she could see it, then placed the basket gently in her hands. The shouting stopped.
-[payoff] The woman thanked him. One by one, the onlookers lowered their phones and looked away. They had mistaken a rescue for a robbery. Sometimes the person everyone blames is the only one who stopped to help.
+[hook] A young man sprinted after an old woman's runaway basket. The crowd pointed and shouted, “Thief!”
+[setup] They thought he had stolen it. But its handle had snapped, and the basket was rolling toward the road as the woman stumbled at the curb.
+[pressure] He raced between startled shoppers, eyes fixed on the basket. Behind him, people kept filming instead of helping.
+[escalation] A car swung into the street. He lunged, slid across the pavement, and caught the basket just before it reached the wheels. Fruit bounced across the road.
+[reveal] He held up the broken handle, then returned the basket to the woman. Her frightened face softened with relief.
+[payoff] The crowd lowered their phones. They had called him a thief without seeing he was the only one trying to help.

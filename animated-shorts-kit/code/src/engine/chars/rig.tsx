@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import {CART_K, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex} from './charparts';
 
 type V3 = [number, number, number];
-export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
+export type ActName = 'idle' | 'walk' | 'run' | 'stumble' | 'slide' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
   | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave';
 export type PersonP = {
   who: Who; p: V3; act?: ActName; expr?: Expr;
@@ -122,6 +122,30 @@ function walk(c: Ctx, amp = 1, pace = c.pace): Pose {
 const ACTS: Record<ActName, (c: Ctx) => Pose> = {
   idle,
   walk: (c) => walk(c),
+  run: (c) => {
+    const p = walk(c, 1.35, c.pace * 1.65), ph = TAU * c.pace * 1.65 * c.t + c.s * 2;
+    p.lean = c.view === 'side' ? 0.22 : 0.12;
+    p.aR = [-0.62 + 0.12 * Math.sin(ph), 0.30 + 0.10 * Math.cos(ph), 0];
+    p.aL = [0.62 - 0.12 * Math.sin(ph), 0.30 - 0.10 * Math.cos(ph), 0];
+    p.y = 0.045 * pos(Math.cos(2 * ph)); p.tilt = -0.055 + 0.035 * Math.sin(ph);
+    return p;
+  },
+  stumble: (c) => {
+    const p = idle(c), w = Math.sin(c.lf * 0.22);
+    p.tilt = 0.18 * w; p.lean = -0.08; p.hd = -0.16 + 0.05 * w;
+    p.aL = [-0.95 + 0.12 * w, 1.05, 0]; p.aR = [1.0 - 0.12 * w, 1.12, 0];
+    p.hL = p.hR = 'open'; p.lL = [0.28, -0.72, 0, 0.12]; p.lR = [-0.08, 0, 0, 0];
+    p.y = 0.025 * Math.abs(w); p.sq = 0.96; p.brow = 0.02;
+    return p;
+  },
+  slide: (c) => {
+    const p = idle(c), u = cl(c.lf / 24);
+    p.lean = 0.24; p.tilt = -0.18 + 0.05 * u; p.hd = -0.12;
+    p.aR = [1.35, 0.18, 0]; p.aL = [1.52, 0.12, 0]; p.hR = p.hL = 'open';
+    p.lR = [0.62, -1.02, 0, 0]; p.lL = [-0.55, -0.38, 0, 0.10];
+    p.y = 0.012 * (1 - u); p.sq = 0.94; p.look = 0.65;
+    return p;
+  },
   pull: (c) => { const p = walk(c); if (c.view !== 'side') { p.aR = [0.42, -0.08, 0]; p.hR = 'fist'; } else p.aL = [-0.7, 0.1, 0]; return p; },
   talk: (c) => {
     const p = idle(c), B = 16, q = c.f + c.s * 7, bi = Math.floor(q / B), bt = (q % B) / B;
