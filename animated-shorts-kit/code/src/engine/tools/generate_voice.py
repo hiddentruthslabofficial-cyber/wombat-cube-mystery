@@ -6,8 +6,8 @@ from pathlib import Path
 import soundfile as sf
 from kokoro_onnx import Kokoro
 
-ROOT = Path(__file__).resolve().parents[2]
-STORY = ROOT / "videos" / "02_wombat_v1"
+ROOT = Path(__file__).resolve().parents[3]
+STORY = ROOT / "src" / "videos" / "02_wombat_v1"
 PUBLIC_AUDIO = ROOT / "public" / "audio"
 MODEL = ROOT / "models" / "kokoro-v1.0.fp16.onnx"
 VOICES = ROOT / "models" / "voices-v1.0.bin"
@@ -71,15 +71,12 @@ def main() -> None:
 
     words_ts = [(w, round(a, 4), round(b, 4)) for w, (a, b) in zip(spoken_words, spans)]
     caps = []
-    for _, body in sections:
-        count = len(re.findall(r"\S+", body))
-        base = sum(len(re.findall(r"\S+", text)) for _, text in sections[:sections.index((_, body))]) if False else None
-    # Build compact 2–3 word caption groups without crossing story-beat cuts.
     idx = 0
     for _, body in sections:
-        count = len(re.findall(r"\S+", body))
-        while idx < sum(len(re.findall(r"\S+", t)) for _, t in sections[:sections.index((_, body))]) + count:
-            end_idx = min(idx + 2, sum(len(re.findall(r"\S+", t)) for _, t in sections[:sections.index((_, body))]) + count - 1)
+        count = len(re.findall(r"\\S+", body))
+        stop = idx + count
+        while idx < stop:
+            end_idx = min(idx + 2, stop - 1)
             caps.append((idx, end_idx))
             idx = end_idx + 1
 
