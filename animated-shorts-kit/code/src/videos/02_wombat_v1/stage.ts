@@ -45,20 +45,20 @@ export function stage(f: number): Stage {
     }
     case 'rescue': {
       P.push({who:'youngman',p:[mix(4.7,4.35,t),0,mix(9.45,9.8,t)],view:'side',...seq(lf,[[0,'run','worried'],[74,'slide','worried'],[142,'present','happy']])});
-      P.push({who:'grandma',p:[2.25,0,7.7],...seq(lf,[[0,'stumble','worried'],[120,'lookSide','worried']])});
+      P.push({who:'grandma',p:[2.25,0,6.4],...seq(lf,[[0,'stumble','worried'],[120,'lookSide','worried']])});
       basket={p:[mix(5.05,4.35,t),0.12,mix(10.0,9.9,t)],ry:1.3,roll:mix(1.3,0.05,t),broken:true,fruit:2,spilled:true,spin:lf*0.16};
       K.push({p:[mix(8.2,7.4,t),0,mix(11.3,10.8,t)],ry:Math.PI,col:'#b84b3d'});
       crowd(false); break;
     }
     case 'reveal': {
       P.push({who:'youngman',p:[mix(4.35,3.0,t),0,9.7],...seq(lf,[[0,'present','worried'],[65,'present','happy']])});
-      P.push({who:'grandma',p:[2.25,0,7.7],...seq(lf,[[0,'lookSide','worried'],[70,'cheer','happy']])});
+      P.push({who:'grandma',p:[2.25,0,6.4],...seq(lf,[[0,'lookSide','worried'],[70,'cheer','happy']])});
       basket={p:[mix(4.35,2.75,t),0.12,9.8],ry:0,broken:true,fruit:3,spin:lf*0.03};
       crowd(true); break;
     }
     case 'payoff': {
       P.push({who:'youngman',p:[3.0,0,9.7],...seq(lf,[[0,'idle','happy'],[70,'wave','happy']])});
-      P.push({who:'grandma',p:[2.25,0,7.7],...seq(lf,[[0,'cheer','happy'],[75,'idle','happy']])});
+      P.push({who:'grandma',p:[2.25,0,6.4],...seq(lf,[[0,'cheer','happy'],[75,'idle','happy']])});
       basket={p:[2.75,0.12,9.8],ry:0,broken:true,fruit:3};
       crowd(true); break;
     }
