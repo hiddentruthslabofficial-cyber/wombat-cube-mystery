@@ -15,6 +15,19 @@ VOICE = "am_michael"
 SPEED = 1.05
 OLD_BEATS = {"hook": 0.0, "setup": 4.2, "pressure": 11.0, "rescue": 20.0, "reveal": 29.0, "payoff": 35.0}
 
+def spoken_tokens(body: str) -> list[str]:
+    raw = re.findall(r"\\S+", body)
+    merged = []
+    i = 0
+    while i < len(raw):
+        if i + 1 < len(raw) and ((raw[i].lower() == "from" and raw[i+1].lower() == "the") or (raw[i].lower() == "for" and raw[i+1].lower() == "a")):
+            merged.append(raw[i] + " " + raw[i+1])
+            i += 2
+        else:
+            merged.append(raw[i])
+            i += 1
+    return merged
+
 def main() -> None:
     sections = []
     for raw in (STORY / "script.txt").read_text(encoding="utf-8").splitlines():
@@ -31,6 +44,7 @@ def main() -> None:
     if [x[0] for x in sections] != ["hook", "setup", "pressure", "rescue", "reveal", "payoff"]:
         raise SystemExit("Expected six labelled story beats in script.txt")
 
+    section_words = [spoken_tokens(body) for _, body in sections]
     narration = " ".join(body for _, body in sections)
     model = Kokoro(str(MODEL), str(VOICES))
     if not model.has_timings:
@@ -76,9 +90,8 @@ def main() -> None:
     words_ts = [(w, round(a, 4), round(b, 4)) for w, (a, b) in zip(spoken_words, spans)]
     caps = []
     idx = 0
-    for _, body in sections:
-        count = len(re.findall(r"\\S+", body))
-        stop = idx + count
+    for words in section_words:
+        stop = idx + len(words)
         while idx < stop:
             end_idx = min(idx + 2, stop - 1)
             caps.append((idx, end_idx))
