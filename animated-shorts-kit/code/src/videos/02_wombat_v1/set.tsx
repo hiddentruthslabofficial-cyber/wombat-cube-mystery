@@ -16,7 +16,12 @@ const basketBaseGeo = new THREE.BoxGeometry(0.68, 0.07, 0.46);
 const basketRailGeo = new THREE.BoxGeometry(0.68, 0.045, 0.055);
 const basketSideGeo = new THREE.BoxGeometry(0.055, 0.28, 0.46);
 const basketFruitGeo = new THREE.SphereGeometry(0.075, 12, 10);
-const basketHandleGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.34, 8);\nconst brokenHandleGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.24, 8);\nconst phoneBody = new THREE.MeshToonMaterial({color:'#202735'});\nconst phoneScreen = new THREE.MeshBasicMaterial({color:'#9fc7dc'});\nconst phoneGeo = new THREE.BoxGeometry(0.12,0.22,0.025);\nconst screenGeo = new THREE.PlaneGeometry(0.09,0.17);
+const basketHandleGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.34, 8);
+const brokenHandleGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.24, 8);
+const phoneBody = new THREE.MeshToonMaterial({color:'#202735'});
+const phoneScreen = new THREE.MeshBasicMaterial({color:'#9fc7dc'});
+const phoneGeo = new THREE.BoxGeometry(0.12,0.22,0.025);
+const screenGeo = new THREE.PlaneGeometry(0.09,0.17);
 const BasketProp: React.FC<{b: BasketP}> = ({b}) => {
   const fruitCount = Math.max(0, Math.min(6, b.fruit ?? 4));
   return <group position={b.p} rotation={[0, b.ry ?? 0, b.roll ?? 0]}>
@@ -26,8 +31,10 @@ const BasketProp: React.FC<{b: BasketP}> = ({b}) => {
     <mesh geometry={basketSideGeo} material={basketWood} position={[-0.31, 0.28, 0]} castShadow />
     <mesh geometry={basketSideGeo} material={basketWood} position={[0.31, 0.28, 0]} castShadow />
     {[-0.2, 0.2].map((x, i) => <mesh key={'handle'+i} geometry={basketHandleGeo} material={basketHandle} position={[x, 0.48, 0]} rotation={[0, 0, (i ? -1 : 1) * 0.22]} castShadow />)}
-    {!b.broken && <mesh geometry={basketRailGeo} material={basketHandle} position={[0, 0.63, 0]} scale={[0.7, 1, 0.7]} castShadow />}\n    {b.broken && <mesh geometry={brokenHandleGeo} material={basketHandle} position={[0.36,0.18,0.02]} rotation={[0,0,Math.PI/2]} castShadow />}
-    {Array.from({length: fruitCount}, (_, i) => <mesh key={'fruit'+i} geometry={basketFruitGeo} material={fruitMats[i % fruitMats.length]} position={[-0.2 + (i % 3) * 0.19, 0.39 + (i % 2) * 0.035, (i % 2 ? 0.08 : -0.08)]} rotation={[0, (b.spin ?? 0) + i * 0.7, 0]} castShadow />)}\n    {b.spilled && [[0.52,0.08,0.12],[-0.48,0.08,-0.1],[0.18,0.08,-0.48]].map(([x,y,z],i)=><mesh key={'spill'+i} geometry={basketFruitGeo} material={fruitMats[(i+1)%fruitMats.length]} position={[x,y,z]} castShadow />)}
+    {!b.broken && <mesh geometry={basketRailGeo} material={basketHandle} position={[0, 0.63, 0]} scale={[0.7, 1, 0.7]} castShadow />}
+    {b.broken && <mesh geometry={brokenHandleGeo} material={basketHandle} position={[0.36,0.18,0.02]} rotation={[0,0,Math.PI/2]} castShadow />}
+    {Array.from({length: fruitCount}, (_, i) => <mesh key={'fruit'+i} geometry={basketFruitGeo} material={fruitMats[i % fruitMats.length]} position={[-0.2 + (i % 3) * 0.19, 0.39 + (i % 2) * 0.035, (i % 2 ? 0.08 : -0.08)]} rotation={[0, (b.spin ?? 0) + i * 0.7, 0]} castShadow />)}
+    {b.spilled && [[0.52,0.08,0.12],[-0.48,0.08,-0.1],[0.18,0.08,-0.48]].map(([x,y,z],i)=><mesh key={'spill'+i} geometry={basketFruitGeo} material={fruitMats[(i+1)%fruitMats.length]} position={[x,y,z]} castShadow />)}
   </group>;
 };
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'audio/voice.wav', bed: null};
