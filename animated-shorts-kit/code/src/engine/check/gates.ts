@@ -16,8 +16,17 @@ import {camAt, applyCam, oldF, charPts, ASPECT} from '../camera/camera';
 import {check} from './check_framing';
 import {logic} from './check_logic';
 import {GATE_WAIVERS} from '@story/solids';
+import {AUDIO} from '@story/set';
+import {END_REAL, SHOT_REAL, WORDS} from '@story/timeline';
 
 const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK'];
+// A clean geometry check is not proof that a finished Short exists. Block template stories
+// from being reported as production-ready until narration, real duration and story beats exist.
+const productionIssues: string[] = [];
+if (!AUDIO.voice) productionIssues.push('AUDIO.voice is not configured');
+if (!Number.isFinite(END_REAL) || END_REAL < 20) productionIssues.push(`story duration ${END_REAL}s is below the 20s production minimum`);
+if (Object.keys(SHOT_REAL).length < 4) productionIssues.push(`only ${Object.keys(SHOT_REAL).length} story beats are configured (need at least 4)`);
+if (WORDS.length < 40) productionIssues.push(`only ${WORDS.length} timed narration words are configured (need at least 40)`);
 type G = {kind: string; key: string; f: number; msg: string};
 const out: G[] = [];
 
@@ -56,5 +65,7 @@ for (const [k, l] of groups) {
 }
 lines.sort();
 console.log(lines.join('\n'));
-console.log(`\nGATES: ${hard === 0 ? 'PASS' : 'FAIL'}  hard=${hard}  waived=${wv}  warnings=${soft}`);
-process.exit(hard === 0 ? 0 : 1);
+for (const issue of productionIssues) console.error(`PRODUCTION FAIL  ${issue}`);
+const failed = hard > 0 || productionIssues.length > 0;
+console.log(`\nGATES: ${failed ? 'FAIL' : 'PASS'}  scene=${hard}  production=${productionIssues.length}  waived=${wv}  warnings=${soft}`);
+process.exit(failed ? 1 : 0);
