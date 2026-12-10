@@ -1,0 +1,48 @@
+name: Publish approved Stickman Short asset
+
+on:
+  push:
+    paths:
+      - "publish-short-trigger.txt"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish-asset:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release trigger
+        uses: actions/checkout@v4
+
+      - name: Read completed render run ID
+        id: run
+        shell: bash
+        run: |
+          RUN_ID="$(tr -d '[:space:]' < publish-short-trigger.txt)"
+          if ! [[ "$RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "Invalid workflow run ID in publish-short-trigger.txt"
+            exit 1
+          fi
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download completed video artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: 02-wombat-v1-final-short
+          path: release
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.run.outputs.run_id }}
+
+      - name: Publish public video source asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: stickman-short-${{ steps.run.outputs.run_id }}
+          name: Stickman Short ${{ steps.run.outputs.run_id }}
+          files: release/02_wombat_v1_full.mp4
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
