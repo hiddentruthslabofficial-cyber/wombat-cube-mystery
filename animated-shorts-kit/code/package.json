@@ -3,9 +3,14 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "still": "remotion still src/index.ts Preview out/still.png --frame=60",
-    "preview": "remotion render src/index.ts Preview out/preview.mp4",
-    "gates": "tsx --tsconfig src/videos/01_example/tsconfig.json src/engine/check/gates.ts"
+    "typecheck:cinematic": "tsc --noEmit -p src/videos/02_wombat_v1/tsconfig.json",
+    "check:cinematic": "tsx --tsconfig src/videos/02_wombat_v1/tsconfig.json src/engine/check/gates.ts",
+    "gates": "npm run check:cinematic",
+    "still:cinematic": "remotion still src/index.ts Preview out/02_wombat_v1_still.png --frame=30",
+    "preview:cinematic": "remotion render src/index.ts Preview out/02_wombat_v1_preview.mp4 --codec h264 --concurrency=2",
+    "render:cinematic": "remotion render src/index.ts Video out/02_wombat_v1_full.mp4 --codec h264 --concurrency=2",
+    "still": "npm run still:cinematic",
+    "preview": "npm run preview:cinematic"
   },
   "dependencies": {
     "@react-three/fiber": "^8.18.0",
@@ -16,5 +21,11 @@
     "remotion": "^4.0.545",
     "three": "^0.170.0"
   },
-  "devDependencies": {"@types/three": "^0.170.0", "@types/react": "^18.3.0", "@types/node": "^22.0.0", "typescript": "^5.6.0", "tsx": "^4.19.0"}
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "@types/react": "^18.3.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "tsx": "^4.19.0"
+  }
 }
