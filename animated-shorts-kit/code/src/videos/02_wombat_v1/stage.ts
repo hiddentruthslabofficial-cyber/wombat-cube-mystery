@@ -39,7 +39,7 @@ export function stage(f: number): Stage {
     case 'rescue': {
       const t=lf/210;
       P.push({who:'youngman',p:[mix(2.1,4.1,t),0,mix(8.1,8.8,t)],...seq(lf,[[0,'walk','worried'],[45,'pull','worried'],[90,'slump','worried'],[145,'proud','relieved']])});
-      P.push({who:'grandma',p:[2.0,0,7.7],...seq(lf,[[0,'worried','worried'],[100,'lookSide','worried']])});
+      P.push({who:'grandma',p:[2.0,0,7.7],...seq(lf,[[0,'lookSide','worried'],[100,'lookSide','worried']])});
       basket={p:[mix(5.0,4.25,t),0.1,mix(7.15,8.55,t)],ry:1.2,roll:mix(1.2,0.05,t),broken:true,fruit:3,spin:lf*0.12};
       // A story vehicle approaches only in the distant lane; it never intersects the actors.
       K.push({p:[mix(7.2,5.8,t),0,11.8],ry:Math.PI,col:'#b84b3d'});
