@@ -18,6 +18,8 @@ p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("video", type=Path, help="Rendered MP4 to inspect")
 p.add_argument("--min-seconds", type=float, default=5.0)
 p.add_argument("--max-seconds", type=float, default=180.0)
+p.add_argument("--width", type=int, default=1080, help="Expected video width")
+p.add_argument("--height", type=int, default=1920, help="Expected video height")
 args = p.parse_args()
 
 if not args.video.is_file():
@@ -51,8 +53,8 @@ for k, v in checks:
     print(f"  {k:14} {v}")
 
 errors = []
-if video.get("width") != 1080 or video.get("height") != 1920:
-    errors.append("expected 1080x1920 vertical video")
+if video.get("width") != args.width or video.get("height") != args.height:
+    errors.append(f"expected {args.width}x{args.height} video")
 if abs(fps - 30) > 0.05:
     errors.append("expected 30 fps")
 if video.get("codec_name") != "h264":
