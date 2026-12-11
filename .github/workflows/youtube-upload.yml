@@ -36,9 +36,9 @@ jobs:
 
       - name: Upload publicly to YouTube
         env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
           python -m pip install --disable-pip-version-check google-api-python-client google-auth google-auth-oauthlib google-auth-httplib2
           python - <<'PY'
@@ -49,7 +49,7 @@ jobs:
           from googleapiclient.discovery import build
           from googleapiclient.http import MediaFileUpload
 
-          names = ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")
+          names = ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")
           missing = [name for name in names if not os.environ.get(name)]
           if missing:
               sys.exit("Missing required GitHub Actions secrets: " + ", ".join(missing) +
@@ -59,10 +59,10 @@ jobs:
               sys.exit("Verified MP4 artifact is missing or empty.")
           credentials = Credentials(
               None,
-              refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],
+              refresh_token=os.environ["YT_REFRESH_TOKEN"],
               token_uri="https://oauth2.googleapis.com/token",
-              client_id=os.environ["YOUTUBE_CLIENT_ID"],
-              client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],
+              client_id=os.environ["YT_CLIENT_ID"],
+              client_secret=os.environ["YT_CLIENT_SECRET"],
               scopes=["https://www.googleapis.com/auth/youtube.upload"],
           )
           credentials.refresh(Request())
