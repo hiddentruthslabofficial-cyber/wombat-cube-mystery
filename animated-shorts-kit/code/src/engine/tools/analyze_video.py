@@ -16,8 +16,8 @@ def fail(msg):
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("video", type=Path, help="Rendered MP4 to inspect")
-p.add_argument("--min-seconds", type=float, default=5.0)
-p.add_argument("--max-seconds", type=float, default=180.0)
+p.add_argument("--min-seconds", type=float, default=30.0)
+p.add_argument("--max-seconds", type=float, default=60.0)
 p.add_argument("--width", type=int, default=1080, help="Expected video width")
 p.add_argument("--height", type=int, default=1920, help="Expected video height")
 args = p.parse_args()
@@ -65,6 +65,17 @@ elif audio.get("codec_name") != "aac":
     errors.append("expected AAC audio")
 if not args.min_seconds <= duration <= args.max_seconds:
     errors.append(f"duration must be between {args.min_seconds:g} and {args.max_seconds:g} seconds")
+
+# Detect prolonged frozen frames and unintended full-black sections. These are
+# conservative technical alarms; visual/story QA still requires reviewing the rendered frames.
+freeze = run(["ffmpeg", "-hide_banner", "-i", str(args.video), "-vf", "freezedetect=n=-50dB:d=3", "-an", "-f", "null", "-"])
+freeze_events = re.findall(r"freeze_start:\s*([\\d.]+)", freeze.stderr)
+if freeze_events:
+    errors.append("possible frozen video section(s) >= 3 seconds at " + ", ".join(f"{float(x):.1f}s" for x in freeze_events[:8]))
+black = run(["ffmpeg", "-hide_banner", "-i", str(args.video), "-vf", "blackdetect=d=1.0:pix_th=0.10", "-an", "-f", "null", "-"])
+black_events = re.findall(r"black_start:\s*([\\d.]+).*?black_end:\s*([\\d.]+)", black.stderr)
+if black_events:
+    errors.append("unintended full-black section(s) >= 1 second at " + ", ".join(f"{float(a):.1f}-{float(b):.1f}s" for a,b in black_events[:8]))
 
 if audio:
     loud = run(["ffmpeg", "-hide_banner", "-i", str(args.video), "-vn", "-af", "volumedetect", "-f", "null", "-"])
