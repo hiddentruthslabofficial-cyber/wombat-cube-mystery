@@ -3,4 +3,4 @@
 [pressure] A young man spotted her from across the sidewalk. He sprinted forward, waving both arms as the car kept rolling.
 [escalation] The car finally stopped. The young man reached the woman, steadied her elbow, and guided her safely back onto the pavement.
 [reveal] The car waited until they were clear. The woman looked up at the stranger, her fear finally fading.
-[payoff] She smiled and thanked him. The crowd fell quiet as he walked on, having stopped when everyone else passed by.
+[payoff] She smiled and thanked him. The street fell quiet as he gave a small wave. One person had noticed when everyone else passed by.

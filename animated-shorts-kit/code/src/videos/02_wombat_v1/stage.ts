@@ -50,7 +50,7 @@ export function stage(f: number): Stage {
     case 'payoff': {
       P.push({who:'youngman',p:[6.2,0,5.4],...seq(lf,[[0,'idle','happy'],[70,'wave','happy']]),gaze:[3.4,1,7.4]});
       P.push({who:'grandma',p:[3.4,0,7.4],...seq(lf,[[0,'cheer','happy'],[75,'idle','happy']]),gaze:[4.8,1,7.6]});
-      K.push({p:[7.4,0,10.8],ry:Math.PI,col:'#b84b3d'}); crowd(true); break;
+      K.push({p:[7.4,0,10.8],ry:Math.PI,col:'#b84b3d'}); break;
     }
     default: {
       P.push({who:'youngman',p:[-0.6,0,7.4],act:'idle',expr:'neutral'});
