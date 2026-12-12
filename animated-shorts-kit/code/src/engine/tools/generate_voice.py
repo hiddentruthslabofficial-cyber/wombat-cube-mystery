@@ -20,7 +20,7 @@ def spoken_tokens(body: str) -> list[str]:
     merged = []
     i = 0
     while i < len(raw):
-        if i + 1 < len(raw) and ((raw[i].lower() == "from" and raw[i+1].lower() == "the") or (raw[i].lower() == "for" and raw[i+1].lower() == "a") or (raw[i].lower() == "on" and raw[i+1].lower() == "the") or (raw[i].lower() == "was" and raw[i+1].lower() == "the")):
+        if i + 1 < len(raw) and ((raw[i].lower() == "from" and raw[i+1].lower() == "the") or (raw[i].lower() == "at" and raw[i+1].lower() == "a") or (raw[i].lower() == "for" and raw[i+1].lower() == "a") or (raw[i].lower() == "on" and raw[i+1].lower() == "the") or (raw[i].lower() == "was" and raw[i+1].lower() == "the")):
             merged.append(raw[i] + " " + raw[i+1])
             i += 2
         else:
