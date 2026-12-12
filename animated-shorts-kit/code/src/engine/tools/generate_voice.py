@@ -74,6 +74,12 @@ def main() -> None:
     if len(spans) < 40:
         raise SystemExit(f"Only {len(spans)} timed words; production requires at least 40")
 
+    # The previous rendered mix measured only -28.4 LUFS / -11.4 dBFS peak.
+    # Apply conservative peak-safe gain so narration is intelligible on phones.
+    source_peak = float(abs(audio).max())
+    gain = min(2.5, 0.70 / max(source_peak, 1e-9))
+    audio = audio * gain
+
     PUBLIC_AUDIO.mkdir(parents=True, exist_ok=True)
     out_audio = PUBLIC_AUDIO / "02_wombat_v1_voice.wav"
     sf.write(out_audio, audio, sample_rate, subtype="PCM_16")
@@ -133,7 +139,7 @@ export const warp = (t: number) => {{
 }};
 '''
     (STORY / "timeline.ts").write_text(timeline, encoding="utf-8")
-    print(f"VOICE_OK voice={VOICE} words={len(words_ts)} duration={duration:.2f}s wav={out_audio}")
+    print(f"VOICE_OK voice={VOICE} words={len(words_ts)} duration={duration:.2f}s gain={gain:.3f} wav={out_audio}")
     print(f"TIMELINE_OK beats={shot_real}")
 
 if __name__ == "__main__":
