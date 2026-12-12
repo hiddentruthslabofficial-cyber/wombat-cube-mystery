@@ -21,13 +21,13 @@ export const TAKES:Take[]=[
   K(R.rescue+1.2,'youngman','FS',0,4,38,{move:'dolly',lead:0.22,dur:0.65,push:1.04,smooth:3}),
   K(R.rescue+2.7,['youngman','grandma'],'MS',-90,8,40,{move:'arc',lead:0.2,dur:0.9,push:1.05})]},
  {name:'reveal',why:'Push into the car stopping and her relief, then orbit the relieved two-shot.',keys:[
-  K(R.reveal,'youngman','CU',90,3,34,{push:1.08,track:5}),
-  K(R.reveal+1.3,'youngman','ECU',90,5,30,{move:'dolly',lead:0.15,dur:0.7,push:1.12,ecu:true}),
-  K(R.reveal+2.5,['youngman','grandma'],'MS',90,5,40,{move:'arc',lead:0.2,dur:0.9,push:1.06})]},
+  K(R.reveal,'youngman','CU',-90,3,34,{push:1.08,track:5}),
+  K(R.reveal+1.3,'youngman','ECU',-90,5,30,{move:'dolly',lead:0.15,dur:0.7,push:1.12,ecu:true}),
+  K(R.reveal+2.5,['youngman','grandma'],'MS',-90,5,40,{move:'arc',lead:0.2,dur:0.9,push:1.06})]},
  {name:'payoff',why:'A gentle moving two-shot, then a final pull-back as the young man walks on.',keys:[
-  K(R.payoff,['youngman','grandma'],'MS',90,6,40,{push:1.04,track:7}),
-  K(R.payoff+1.5,['youngman','grandma'],'MS',90,5,38,{move:'arc',lead:0.18,dur:1.0,push:1.08}),
-  K(R.payoff+3.0,['youngman','grandma'],'WS',90,10,44,{move:'pullpush',lead:0.2,dur:0.9,push:0.96,pan:true})]}
+  K(R.payoff,['youngman','grandma'],'MS',-90,6,40,{push:1.04,track:7}),
+  K(R.payoff+1.5,['youngman','grandma'],'MS',-90,5,38,{move:'arc',lead:0.18,dur:1.0,push:1.08}),
+  K(R.payoff+3.0,['youngman','grandma'],'WS',-90,10,44,{move:'pullpush',lead:0.2,dur:0.9,push:0.96,pan:true})]}
 ];
 export const KICKS:Kick[]=[];
 export const WHIPS:Whip[]=[];
