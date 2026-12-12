@@ -17,8 +17,8 @@ export const TAKES:Take[]=[
   K(R.pressure+1.3,['youngman'],'MS',-18,4,38,{move:'arc',lead:0.2,dur:0.9,push:1.1}),
   K(R.pressure+2.7,['youngman','grandma'],'WS',-145,12,44,{move:'pullpush',lead:0.25,dur:0.8,push:0.96,pan:true})]},
  {name:'rescue',why:'Low tracking move follows the lunge, then a fast reframe catches the stop.',keys:[
-  K(R.rescue,'youngman','WS',90,5,40,{push:1.02,track:5}),
-  K(R.rescue+1.2,'youngman','FS',90,4,38,{move:'dolly',lead:0.22,dur:0.65,push:1.04,smooth:3}),
+  K(R.rescue,'youngman','WS',0,5,40,{push:1.02,track:5}),
+  K(R.rescue+1.2,'youngman','FS',0,4,38,{move:'dolly',lead:0.22,dur:0.65,push:1.04,smooth:3}),
   K(R.rescue+2.7,['youngman','grandma'],'MS',-90,8,40,{move:'arc',lead:0.2,dur:0.9,push:1.05})]},
  {name:'reveal',why:'Push into the reveal, then orbit the handoff for an emotional two-shot.',keys:[
   K(R.reveal,'youngman','CU',-12,3,34,{push:1.08,track:5}),
