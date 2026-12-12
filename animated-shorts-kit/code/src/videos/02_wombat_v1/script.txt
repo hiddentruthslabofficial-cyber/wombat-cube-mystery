@@ -1,6 +1,6 @@
-[hook] A young man sprinted after an old woman's runaway basket. The crowd pointed and shouted, “Thief!”
-[setup] They thought he had stolen it. But its handle had snapped, and the basket was rolling toward the road as the woman stumbled at the curb.
-[pressure] He raced between startled shoppers, eyes fixed on the basket. Behind him, people kept filming instead of helping.
-[escalation] A car swung into the street. He lunged, slid across the pavement, and caught the basket just before it reached the wheels. Fruit bounced across the road.
-[reveal] He held up the broken handle, then returned the basket to the woman. Her frightened face softened with relief.
-[payoff] The crowd lowered their phones. They had called him a thief without seeing he was the only one trying to help.
+[hook] At the crossing, an elderly woman froze as a car rolled toward her. Everyone else kept walking.
+[setup] Her foot slipped off the curb. She looked from the traffic to the blinking signal, too frightened to move.
+[pressure] A young man spotted her from across the sidewalk. He sprinted forward, waving both arms as the driver kept coming.
+[escalation] The car finally braked. The young man reached the woman, steadied her elbow, and guided her safely back onto the pavement.
+[reveal] The signal changed only after they were clear. The driver leaned out and gave him a grateful nod.
+[payoff] The woman smiled, the crowd fell quiet, and the young man simply walked on. He had stopped when everyone else passed by.
