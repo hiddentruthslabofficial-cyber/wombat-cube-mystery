@@ -1,6 +1,6 @@
-[hook] At the crossing, an elderly woman froze as a car rolled toward her. Everyone else kept walking.
-[setup] Her foot slipped off the curb. She looked from the traffic to the blinking signal, too frightened to move.
-[pressure] A young man spotted her from across the sidewalk. He sprinted forward, waving both arms as the driver kept coming.
-[escalation] The car finally braked. The young man reached the woman, steadied her elbow, and guided her safely back onto the pavement.
-[reveal] The signal changed only after they were clear. The driver leaned out and gave him a grateful nod.
-[payoff] The woman smiled, the crowd fell quiet, and the young man simply walked on. He had stopped when everyone else passed by.
+[hook] At a busy crossing, an elderly woman froze as a car rolled toward her. The crowd kept moving.
+[setup] She tried to step back, but her foot slipped at the curb. The driver was getting closer.
+[pressure] A young man spotted her from across the sidewalk. He sprinted forward, waving both arms as the car kept rolling.
+[escalation] The driver braked. The young man reached the woman, steadied her elbow, and guided her safely back onto the pavement.
+[reveal] The car waited until they were clear. The woman looked up at the stranger, her fear finally fading.
+[payoff] She smiled and thanked him. The crowd fell quiet as he walked on, having stopped when everyone else passed by.
