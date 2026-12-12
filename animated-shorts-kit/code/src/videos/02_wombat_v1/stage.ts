@@ -35,7 +35,7 @@ export function stage(f: number): Stage {
     case 'pressure': {
       P.push({who:'youngman',p:[mix(2.4,4.0,t),0,mix(8.2,8.9,t)],view:'side',pace:0.78,...seq(lf,[[0,'run','worried']]),gaze:[4.2,1,8]});
       P.push({who:'grandma',p:[mix(5.0,5.2,t),0,mix(7.6,7.8,t)],...seq(lf,[[0,'stumble','worried']]),gaze:[8,1,11]});
-      K.push({p:[mix(9.2,8.2,t),0,mix(11.7,11.2,t)],ry:Math.PI,col:'#b84b3d'}); crowd(false); break;
+      K.push({p:[mix(9.2,8.2,t),0,mix(11.7,11.2,t)],ry:Math.PI,col:'#b84b3d'}); break;
     }
     case 'rescue': {
       P.push({who:'youngman',p:[mix(4.0,4.3,t),0,mix(8.9,8.4,t)],view:'side',pace:0.72,...seq(lf,[[0,'run','worried'],[72,'push','worried'],[142,'present','happy']]),gaze:[4.0,1,7.8]});
@@ -43,12 +43,12 @@ export function stage(f: number): Stage {
       K.push({p:[mix(8.2,7.4,t),0,mix(11.2,10.8,t)],ry:Math.PI,col:'#b84b3d'}); break;
     }
     case 'reveal': {
-      P.push({who:'youngman',p:[mix(4.3,4.8,t),0,mix(8.4,7.6,t)],...seq(lf,[[0,'present','worried'],[65,'proud','happy']]),gaze:[3.5,1,7.4]});
+      P.push({who:'youngman',p:[mix(5.8,6.2,t),0,mix(8.4,7.6,t)],...seq(lf,[[0,'present','worried'],[65,'proud','happy']]),gaze:[3.5,1,7.4]});
       P.push({who:'grandma',p:[3.4,0,7.4],...seq(lf,[[0,'lookSide','worried'],[70,'cheer','happy']]),gaze:[4.8,1,7.6]});
       K.push({p:[7.4,0,10.8],ry:Math.PI,col:'#b84b3d'}); break;
     }
     case 'payoff': {
-      P.push({who:'youngman',p:[4.8,0,7.6],...seq(lf,[[0,'idle','happy'],[70,'wave','happy']]),gaze:[3.4,1,7.4]});
+      P.push({who:'youngman',p:[6.2,0,7.6],...seq(lf,[[0,'idle','happy'],[70,'wave','happy']]),gaze:[3.4,1,7.4]});
       P.push({who:'grandma',p:[3.4,0,7.4],...seq(lf,[[0,'cheer','happy'],[75,'idle','happy']]),gaze:[4.8,1,7.6]});
       K.push({p:[7.4,0,10.8],ry:Math.PI,col:'#b84b3d'}); crowd(true); break;
     }
