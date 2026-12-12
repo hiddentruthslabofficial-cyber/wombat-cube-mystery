@@ -45,7 +45,7 @@ export function stage(f: number): Stage {
     case 'reveal': {
       P.push({who:'youngman',p:[mix(4.3,4.8,t),0,mix(8.4,7.6,t)],...seq(lf,[[0,'present','worried'],[65,'proud','happy']]),gaze:[3.5,1,7.4]});
       P.push({who:'grandma',p:[3.4,0,7.4],...seq(lf,[[0,'lookSide','worried'],[70,'cheer','happy']]),gaze:[4.8,1,7.6]});
-      K.push({p:[7.4,0,10.8],ry:Math.PI,col:'#b84b3d'}); crowd(true); break;
+      K.push({p:[7.4,0,10.8],ry:Math.PI,col:'#b84b3d'}); break;
     }
     case 'payoff': {
       P.push({who:'youngman',p:[4.8,0,7.6],...seq(lf,[[0,'idle','happy'],[70,'wave','happy']]),gaze:[3.4,1,7.4]});

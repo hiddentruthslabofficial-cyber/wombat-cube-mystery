@@ -13,7 +13,7 @@ export const TAKES:Take[]=[
   K(R.setup+1.2,'grandma','MCU',90,11,34,{move:'dolly',lead:0.18,dur:0.65,push:1.04}),
   K(R.setup+2.6,'youngman','FS',-90,7,38,{move:'whip',lead:0.14,dur:0.38,push:1.05,pan:true,smooth:2})]},
  {name:'pressure',why:'Track the woman stepping into danger, then widen to reveal the approaching car.',keys:[
-  K(R.pressure,['youngman','grandma'],'FS',-8,5,42,{push:1.03,track:6}),
+  K(R.pressure,['youngman','grandma'],'FS',-90,5,42,{push:1.03,track:6}),
   K(R.pressure+1.3,['youngman'],'MS',-18,4,38,{move:'arc',lead:0.2,dur:0.9,push:1.1}),
   K(R.pressure+2.7,['youngman','grandma'],'WS',-90,12,44,{move:'pullpush',lead:0.25,dur:0.8,push:0.96,pan:true})]},
  {name:'rescue',why:'Low tracking move follows the young man stop signal, then reframe the safe return to the curb.',keys:[
@@ -25,7 +25,7 @@ export const TAKES:Take[]=[
   K(R.reveal+1.3,'youngman','ECU',-4,5,30,{move:'dolly',lead:0.15,dur:0.7,push:1.12,ecu:true}),
   K(R.reveal+2.5,['youngman','grandma'],'MS',-90,5,40,{move:'arc',lead:0.2,dur:0.9,push:1.06})]},
  {name:'payoff',why:'A gentle moving two-shot, then a final pull-back as the young man walks on.',keys:[
-  K(R.payoff,['youngman','grandma'],'MS',-90,6,40,{push:1.04,track:7}),
+  K(R.payoff,['youngman','grandma'],'MS',90,6,40,{push:1.04,track:7}),
   K(R.payoff+1.5,['youngman','grandma'],'MS',-10,5,38,{move:'arc',lead:0.18,dur:1.0,push:1.08}),
   K(R.payoff+3.0,['youngman','grandma'],'WS',0,10,44,{move:'pullpush',lead:0.2,dur:0.9,push:0.96,pan:true})]}
 ];
