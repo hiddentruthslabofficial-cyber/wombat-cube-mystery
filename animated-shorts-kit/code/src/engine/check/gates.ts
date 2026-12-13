@@ -24,9 +24,24 @@ const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK'];
 // from being reported as production-ready until narration, real duration and story beats exist.
 const productionIssues: string[] = [];
 if (!AUDIO.voice) productionIssues.push('AUDIO.voice is not configured');
-if (!Number.isFinite(END_REAL) || END_REAL < 20) productionIssues.push(`story duration ${END_REAL}s is below the 20s production minimum`);
+if (!Number.isFinite(END_REAL) || END_REAL < 35 || END_REAL > 58) productionIssues.push(`story duration ${END_REAL}s is outside the required 35–58s Short range`);
 if (Object.keys(SHOT_REAL).length < 4) productionIssues.push(`only ${Object.keys(SHOT_REAL).length} story beats are configured (need at least 4)`);
 if (WORDS.length < 40) productionIssues.push(`only ${WORDS.length} timed narration words are configured (need at least 40)`);
+
+// Reject the retired street-crossing rescue setup before a successful quality run can
+// trigger the separate YouTube workflow. This is a narrow story fingerprint, not a
+// general ban on traffic or crossing scenes in future original stories.
+import {readFileSync} from 'node:fs';
+const storyText = readFileSync('src/videos/02_wombat_v1/script.txt', 'utf8').toLowerCase();
+const retiredRescueFingerprint = [
+  'at a busy crossing',
+  'an elderly woman froze',
+  'young man spotted her',
+  'guided her safely back onto the pavement',
+];
+if (retiredRescueFingerprint.every((phrase) => storyText.includes(phrase))) {
+  productionIssues.push('retired street-crossing rescue story is still active; replace it with a genuinely new story');
+}
 type G = {kind: string; key: string; f: number; msg: string};
 const out: G[] = [];
 
