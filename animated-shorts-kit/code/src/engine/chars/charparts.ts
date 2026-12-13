@@ -26,7 +26,7 @@ const LIMB = '#3a2a2c';                 // stick limbs (reference: dark sticks +
 const LIMB_INK = 0.0105;                // limb/hand/foot outline (was 9 mm)
 
 export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngwoman' | 'shopper' | 'shopper2' | 'kid' | 'magee' | 'preacher' | 'rancher' | 'cop'
-  | 'nurse' | 'teacher' | 'banker' | 'oldman' | 'paperboy' | 'mechanic' | 'baker';   // + 7 added for the free kit (20 total)
+  | 'nurse' | 'teacher' | 'banker' | 'oldman' | 'paperboy' | 'mechanic' | 'baker' | 'runner';   // + 7 free-kit looks and one 1904 marathon athlete
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave';
 type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater';
@@ -59,6 +59,8 @@ export const LOOKS: Record<Who, Look> = {
   paperboy: {skin: '#f2d6bd', hair: '#2a1f1a', hairStyle: 'kid', hat: 'cap', hatCol: '#b2391f', outfit: 'kid', main: '#e8d8b8', second: '#5a5866', accent: '#b2391f', scale: 0.7, headK: 1.1, shoe: '#2a1d1a'},
   mechanic: {skin: '#e8c4a4', hair: '#3a2a22', hairStyle: 'part', hat: 'cap', hatCol: '#2a5f9a', outfit: 'overalls', main: '#d8d0c0', second: '#2a5f9a', accent: '#d0532f', bigArms: true, wide: 1.12, shoe: '#2a1d1a'},
   baker: {skin: '#f8e6d6', hair: '#c89a5a', hairStyle: 'wave', outfit: 'dress', main: '#d0607a', second: '#fbf3e0', accent: '#8a3a5a', apron: true, dots: '#fbf3e0', shoe: '#7a3b22'},
+  // Period-neutral 1904 marathon runner base: uncovered head, sleeveless-looking light vest palette, dark running trousers.
+  runner: {skin: '#f2d6bd', hair: '#2a1f1a', hairStyle: 'part', outfit: 'vest', main: '#e8dfc8', second: '#f4ead6', accent: '#8f3028', pants: '#4a4038', shoe: '#3a2620', wide: 0.94, scale: 0.98},
 };
 
 // ---------- SHAPE language per character (see review_shape/SHAPE_GUIDE.md) ----------
@@ -87,6 +89,7 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   paperboy:   {w: 1.02, h: 0.97, jaw: 0.02, sq: 2.0, sk: -0.03, lean: 0.0, tilt: 0.2},
   mechanic:   {w: 1.05, h: 0.97, jaw: 0.14, sq: 2.45, sk: 0.03, lean: 0.01, tilt: -0.12},
   baker:      {w: 1.02, h: 0.97, jaw: 0.06, sq: 2.05, sk: 0.03, lean: 0.016, tilt: 0.0},
+  runner:     {w: 1.0, h: 0.98, jaw: 0.04, sq: 2.1, sk: 0.01, lean: 0.015, tilt: -0.02},
 };
 type Pt = [number, number];
 /** filled brush stroke along a quadratic curve p0-c-p1 with width w0 -> wm (middle) -> w1 (pointed or blunt ends) */
