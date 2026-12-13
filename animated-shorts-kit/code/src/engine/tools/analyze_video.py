@@ -69,11 +69,11 @@ if not args.min_seconds <= duration <= args.max_seconds:
 # Detect prolonged frozen frames and unintended full-black sections. These are
 # conservative technical alarms; visual/story QA still requires reviewing the rendered frames.
 freeze = run(["ffmpeg", "-hide_banner", "-i", str(args.video), "-vf", "freezedetect=n=-50dB:d=3", "-an", "-f", "null", "-"])
-freeze_events = re.findall(r"freeze_start:\s*([\\d.]+)", freeze.stderr)
+freeze_events = re.findall(r"freeze_start:\s*([\d.]+)", freeze.stderr)
 if freeze_events:
     errors.append("possible frozen video section(s) >= 3 seconds at " + ", ".join(f"{float(x):.1f}s" for x in freeze_events[:8]))
 black = run(["ffmpeg", "-hide_banner", "-i", str(args.video), "-vf", "blackdetect=d=1.0:pix_th=0.10", "-an", "-f", "null", "-"])
-black_events = re.findall(r"black_start:\s*([\\d.]+).*?black_end:\s*([\\d.]+)", black.stderr)
+black_events = re.findall(r"black_start:\s*([\d.]+).*?black_end:\s*([\d.]+)", black.stderr)
 if black_events:
     errors.append("unintended full-black section(s) >= 1 second at " + ", ".join(f"{float(a):.1f}-{float(b):.1f}s" for a,b in black_events[:8]))
 
