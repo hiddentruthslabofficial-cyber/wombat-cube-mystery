@@ -11,7 +11,7 @@ const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const mix=(a:number,b:number,t:number)=>a+(b-a)*clamp(t);
 export function stage(f:number):Stage {
  const s=shotAt(f),lf=s.lf,t=clamp(lf/Math.max(1,s.len)),P:PersonP[]=[],phones:PhoneP[]=[];
- const phone=(x:number,z:number,tilt=0)=>phones.push({p:[x,0.94,z],ry:0.12,tilt});
+ const phone=(x:number,z:number,tilt=0,y=0.94)=>phones.push({p:[x,y,z],ry:0.12,tilt});
  switch(s.name){
   case 'hook':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'walk','neutral'],[72,'walk','worried']]),gaze:[2,1,8]});
@@ -23,21 +23,21 @@ export function stage(f:number):Stage {
    phone(mix(1.4,0.1,t),7.3,0.34); break;
   case 'pressure':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'walk','neutral']]),gaze:[2,1,8]});
-   P.push({who:'youngman',p:[mix(-0.5,0.9,t),0,7.8],view:'side',pace:0.78,...seq(lf,[[0,'run','worried'],[105,'think','worried']]),gaze:[1,1,7.2]});
+   P.push({who:'youngman',p:[mix(-0.5,0.9,t),0,7.8],view:'side',pace:0.78,...seq(lf,[[0,'run','worried'],[105,'reach','worried']]),gaze:[1,1,7.2]});
    phone(mix(0.1,-0.8,t),7.3,0.52);
    P.push({who:'shopper2',p:[-2.7,0,6.0],...seq(lf,[[0,'walk','neutral']]),gaze:[1,1,7]}); break;
   case 'rescue':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'walk','neutral']]),gaze:[2,1,8]});
-   P.push({who:'youngman',p:[mix(0.9,0.1,t),0,7.8],view:'side',...seq(lf,[[0,'think','worried'],[72,'present','happy']]),gaze:[1,1,7.2]});
-   phone(-0.9,7.3,0.12); break;
+   P.push({who:'youngman',p:[mix(0.9,0.1,t),0,7.8],view:'side',...seq(lf,[[0,'reach','worried'],[72,'present','happy']]),gaze:[1,1,7.2]});
+   phone(mix(-0.9,0.1,t),7.3,0.12,mix(0.94,1.42,t)); break;
   case 'reveal':
    P.push({who:'shopper',p:[mix(2.2,1.1,t),0,7.1],...seq(lf,[[0,'lookSide','worried'],[68,'cheer','happy']]),gaze:[0.4,1,7.4]});
    P.push({who:'youngman',p:[0.1,0,7.8],...seq(lf,[[0,'wave','happy'],[70,'present','happy']]),gaze:[1,1,7.2]});
-   phone(0.1,7.3,0.12); break;
+   phone(0.1,7.3,0.12,1.42); break;
   case 'payoff':
    P.push({who:'shopper',p:[1.1,0,7.1],...seq(lf,[[0,'cheer','happy'],[78,'idle','happy']]),gaze:[0.2,1,7.4]});
    P.push({who:'youngman',p:[0.1,0,7.8],...seq(lf,[[0,'present','happy'],[65,'wave','happy']]),gaze:[1,1,7.2]});
-   phone(1.0,7.2,0); break;
+   phone(1.0,7.2,0,1.15); break;
   default:
    P.push({who:'youngman',p:[0,0,7.5],act:'idle',expr:'neutral'});
    P.push({who:'shopper',p:[1.5,0,7.5],act:'idle',expr:'neutral'});
