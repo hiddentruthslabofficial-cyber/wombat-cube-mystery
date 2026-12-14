@@ -111,7 +111,14 @@ jobs:
               },
               "status": {
                   "privacyStatus": "private",
-                  "publishAt": "2026-12-12T23:00:00Z",
+                  # Publish at the next 10:00 AM Eastern slot; never use a stale hard-coded date.
+                  "publishAt": (
+                      lambda now: (
+                          now.replace(hour=10, minute=0, second=0, microsecond=0)
+                          if now.hour < 10 else
+                          (now + __import__("datetime").timedelta(days=1)).replace(hour=10, minute=0, second=0, microsecond=0)
+                      ).isoformat()
+                  )(__import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("America/New_York"))),
                   "selfDeclaredMadeForKids": False,
               },
           }
