@@ -111,8 +111,8 @@ jobs:
 
           body = {
               "snippet": {
-                  "title": "He Stopped the Car to Help Her | Cinematic Stickman Short",
-                  "description": "A woman freezes as a car rolls toward her. One passerby notices, steps in, and helps her reach safety. A short cinematic story about paying attention when someone needs help.\n\n#Shorts #StickmanAnimation #CinematicStory\n\n" + marker,
+                  "title": "He Found Her Lost Phone | Cinematic Stickman Short",
+                  "description": "A woman accidentally drops her phone on a busy sidewalk. A passerby spots it, follows it as it skids beneath a bench, retrieves it, and returns it to her. A short cinematic story about honesty and kindness.\n\n#Shorts #StickmanAnimation #CinematicStory\n\n" + marker,
                   "tags": ["Shorts", "Stickman Animation", "Cinematic Story", "Animated Short", "Kindness Story"],
                   "categoryId": "22",
               },
