@@ -1,9 +1,8 @@
 name: Upload Stickman Short to YouTube
 
+# Publishing is an explicit release action. A successful render or push must never
+# publish a video automatically; dispatch this workflow only after human review.
 on:
-  workflow_run:
-    workflows: ["Stickman cinematic quality checks"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       run_id:
@@ -15,14 +14,13 @@ permissions:
   actions: read
   contents: read
 
-# Serialize every upload check so two render runs cannot pass the duplicate check simultaneously.
 concurrency:
   group: stickman-youtube-upload
   cancel-in-progress: false
 
 jobs:
   upload:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -33,7 +31,7 @@ jobs:
           path: release
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
+          run-id: ${{ inputs.run_id }}
 
       - name: Upload only if this exact video has not already been uploaded
         env:
@@ -73,7 +71,6 @@ jobs:
           credentials.refresh(Request())
           youtube = build("youtube", "v3", credentials=credentials)
 
-          # Search the channel's own uploads playlist for the exact content hash.
           channel = youtube.channels().list(part="contentDetails", mine=True).execute()
           items = channel.get("items", [])
           if not items:
@@ -81,7 +78,7 @@ jobs:
           uploads_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
           page_token = None
           duplicate_id = None
-          for _ in range(5):  # Inspect up to the latest 250 uploads.
+          for _ in range(5):
               page = youtube.playlistItems().list(
                   part="contentDetails", playlistId=uploads_id,
                   maxResults=50, pageToken=page_token
