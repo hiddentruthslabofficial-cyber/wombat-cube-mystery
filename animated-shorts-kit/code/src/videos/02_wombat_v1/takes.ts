@@ -14,7 +14,7 @@ export const TAKES:Take[]=[
  {name:'pressure',why:'Track around the passing shopper as the phone skids toward the bench.',keys:[
   K(R.pressure,'youngman','FS',-90,5,38,{push:1.04,track:7}),
   K(R.pressure+1.4,'youngman','MCU',-18,4,34,{move:'dolly',lead:0.18,dur:0.7,push:1.08}),
-  K(R.pressure+2.8,['youngman','shopper2'],'WS',-90,10,42,{move:'arc',lead:0.2,dur:0.9,push:1.02,pan:true})]},
+  K(R.pressure+2.8,['youngman','shopper'],'WS',-90,10,42,{move:'arc',lead:0.2,dur:0.9,push:1.02,pan:true})]},
  {name:'rescue',why:'Drop low with the reaching hand, then reveal the recovered phone in a moving two-shot.',keys:[
   K(R.rescue,'youngman','FS',0,5,38,{push:1.04,track:5}),
   K(R.rescue+1.3,'youngman','MCU',0,4,32,{move:'dolly',lead:0.16,dur:0.7,push:1.1}),
