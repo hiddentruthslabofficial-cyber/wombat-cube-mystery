@@ -24,8 +24,7 @@ export function stage(f:number):Stage {
   case 'pressure':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'walk','neutral']]),gaze:[2,1,8]});
    P.push({who:'youngman',p:[mix(-0.5,0.9,t),0,7.8],view:'side',pace:0.78,...seq(lf,[[0,'run','worried'],[105,'reach','worried']]),gaze:[1,1,7.2]});
-   phone(mix(0.1,-0.8,t),7.3,0.52);
-   P.push({who:'shopper2',p:[5.2,0,6.8],...seq(lf,[[0,'walk','neutral']]),gaze:[1,1,7]}); break;
+   phone(mix(0.1,-0.8,t),7.3,0.52); break;
   case 'rescue':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'walk','neutral']]),gaze:[2,1,8]});
    P.push({who:'youngman',p:[mix(0.9,0.1,t),0,7.8],view:'side',...seq(lf,[[0,'reach','worried'],[72,'present','happy']]),gaze:[1,1,7.2]});
