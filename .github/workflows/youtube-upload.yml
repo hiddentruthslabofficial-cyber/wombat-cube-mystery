@@ -1,7 +1,7 @@
 name: Upload Stickman Short to YouTube
 
-# Publishing is an explicit release action. A successful render or push must never
-# publish a video automatically; dispatch this workflow only after human review.
+# Publishing is an explicit release action. Dispatch this workflow after the render
+# and visual quality review are complete. Successful upload makes the video public.
 on:
   workflow_dispatch:
     inputs:
@@ -42,8 +42,6 @@ jobs:
           python -m pip install --disable-pip-version-check google-api-python-client google-auth google-auth-oauthlib google-auth-httplib2
           python - <<'PY'
           import hashlib, os, sys
-          from datetime import datetime, timedelta
-          from zoneinfo import ZoneInfo
           from pathlib import Path
           from google.oauth2.credentials import Credentials
           from google.auth.transport.requests import Request
@@ -101,21 +99,15 @@ jobs:
               print("This exact MP4 SHA256 has already been uploaded; no second upload was created.")
               sys.exit(0)
 
-          now_et = datetime.now(ZoneInfo("America/New_York"))
-          publish_at = now_et.replace(hour=10, minute=0, second=0, microsecond=0)
-          if publish_at <= now_et:
-              publish_at += timedelta(days=1)
-
           body = {
               "snippet": {
                   "title": "He Found Her Lost Phone | Cinematic Stickman Short",
-                  "description": "A woman accidentally drops her phone on a busy sidewalk. A passerby spots it, follows it as it skids beneath a bench, retrieves it, and returns it to her. A short cinematic story about honesty and kindness.\n\n#Shorts #StickmanAnimation #CinematicStory\n\n" + marker,
+                  "description": "A woman accidentally drops her phone on a busy sidewalk. A passerby spots it, follows it as it skids toward the curb, retrieves it, and returns it to her. A short cinematic story about honesty and kindness.\n\n#Shorts #StickmanAnimation #CinematicStory\n\n" + marker,
                   "tags": ["Shorts", "Stickman Animation", "Cinematic Story", "Animated Short", "Kindness Story"],
                   "categoryId": "22",
               },
               "status": {
-                  "privacyStatus": "private",
-                  "publishAt": publish_at.isoformat(),
+                  "privacyStatus": "public",
                   "selfDeclaredMadeForKids": False,
               },
           }
@@ -127,6 +119,6 @@ jobs:
           response = None
           while response is None:
               _, response = request.next_chunk()
-          print("YOUTUBE_SCHEDULED_SUCCESS video_id=" + response["id"])
+          print("YOUTUBE_PUBLIC_SUCCESS video_id=" + response["id"])
           print("https://www.youtube.com/watch?v=" + response["id"])
           PY
