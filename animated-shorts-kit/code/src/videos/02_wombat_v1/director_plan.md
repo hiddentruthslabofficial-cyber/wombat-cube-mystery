@@ -1,26 +1,26 @@
 # Director plan — 02_wombat_v1
-Status: original street-crossing rescue story. Final timing must come from the generated male narration WAV.
+Status: current six-beat lost-phone story. The script and stage/take modules define the story action; narration timing must come from the final WAV.
 
 ## Story intent
-A woman freezes at a crossing as a car approaches. A young man notices, signals the driver to stop, steadies her and guides her back to safety. The crowd only understands what happened after the danger has passed.
+A woman unknowingly drops her phone while walking along a busy sidewalk. A passerby notices it, follows it as it slides across the pavement, retrieves it, and calls her back. She recognizes the missing phone and returns to collect it. This is an everyday honesty story, not a traffic rescue.
 
 ## Beat-by-beat visual direction
-1. HOOK — danger appears: begin with the young man noticing the woman at the curb; moving camera reveals the car's approach. Keep her face and the road visible.
-2. SETUP — hesitation: medium shot of the woman losing confidence at the curb; a short push-in shows her looking between the traffic and the crossing signal.
-3. PRESSURE — action: side-track the young man sprinting across the sidewalk; keep the woman and approaching car in the geography. The crowd remains secondary.
-4. RESCUE — stop and guide: lower tracking shot as the young man raises both arms to signal the driver, then steadies the woman's elbow and guides her back. The car must visibly stop short; no intersections.
-5. REVEAL — relief: the driver acknowledges the helper; the woman visibly relaxes. Use a close reaction and a clean two-shot.
-6. PAYOFF — quiet kindness: the crowd lowers its phones and the young man walks on. End with a purposeful moving pull-back, not a static pose.
+1. HOOK — the loss: establish the woman continuing along the sidewalk while the phone is left behind. Frame the phone clearly, then reveal the young man noticing it.
+2. SETUP — pursuit: keep the woman moving away while the young man changes from a walk to a purposeful run toward the phone. Show foot contact and changing ground position; never run in place.
+3. PRESSURE — the phone moves: track low enough to read the phone's movement across the pavement, then include the young man's reach. Keep the phone ahead of his hand until the catch.
+4. RETRIEVAL — the catch: show the hand reaching the phone, then a distinct recovered-phone hold. The prop must stop moving when caught and remain visibly presented by the young man.
+5. REVEAL — recognition: the young man calls out and raises the phone. Reframe to the woman's worried recognition and her glance toward the empty pocket, then return to a readable two-shot.
+6. PAYOFF — relief: show her approach and a clear phone handoff. Her expression changes to relief; the young man gives a modest wave and walks away. End with a moving pull-back, not a static pose.
 
 ## Acting and camera rules
-- Young man: alert glance, urgent run, clear stop gesture, gentle guiding action, relaxed exit.
-- Woman: hesitation and fear at the curb, then relief and gratitude.
-- Crowd: distracted at first, then embarrassed and respectful.
-- Camera moves must preserve street geography, face visibility, foot contact and screen direction. Use transitions motivated by the runner's movement or the reveal.
-- Keep the runtime above 30 seconds and below 60 seconds. Narration and captions must be generated from the same final voice file.
+- Young man: distinct noticing glance, grounded acceleration, reach only when close enough, clear phone presentation, calm exit.
+- Woman: remain unaware while walking away; turn on hearing the call, check the empty pocket, return and visibly accept the phone.
+- Phone: remain legible whenever narration refers to it. Motion must be continuous and plausible, with no teleporting.
+- Camera: preserve screen direction, prop geography, foot contact and readable expressions. Use low tracking for the phone, motivated reframing for reactions, and a smooth pull-back at the end.
+- Captions and word timing must be generated from the same final narration WAV. The provisional seven-word timeline is never publishable.
 
 ## Audio direction
-Warm natural male narration, brisk but not rushed. Add restrained street ambience, a rising engine swell, a clear brake sound, then a quieter emotional resolution. Music must sit under speech.
+Use the generated natural male narration as the timing master. Keep restrained sidewalk ambience beneath speech; add a subtle phone scrape/slide and pickup cue only if those sounds match the render. Music remains optional until a suitable licensed/original bed is configured; AUDIO.bed is currently null.
 
 ## Release blockers
-Typecheck and all hard cinematic gates must pass. Render a fresh MP4, inspect scene samples and the complete audio/visual match, verify 30–60 second duration and no stale/duplicate story, then prepare the YouTube release. Do not publish a failed or uninspected render.
+timeline.ts currently contains placeholder words until generate_voice.py runs successfully with the required Kokoro model files. Then run typecheck and cinematic gates, render a fresh MP4, inspect the full video and listen to the complete audio, and verify every spoken phone action is visible and synchronized. Confirm 35–58 second duration and no stale/duplicate story before any manual release. A successful render or geometry gate alone is not editorial approval.
