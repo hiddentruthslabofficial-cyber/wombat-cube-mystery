@@ -33,13 +33,13 @@ if (WORDS.length < 40) productionIssues.push(`only ${WORDS.length} timed narrati
 // general ban on traffic or crossing scenes in future original stories.
 import {readFileSync} from 'node:fs';
 const storyText = readFileSync('src/videos/02_wombat_v1/script.txt', 'utf8').toLowerCase();
-const retiredRescueFingerprint = [
-  'at a busy crossing',
-  'an elderly woman froze',
-  'young man spotted her',
-  'guided her safely back onto the pavement',
+const retiredRescueSignals = [
+  /\b(elderly|old) woman\b/.test(storyText),
+  /\b(crossing|crosswalk|street)\b/.test(storyText),
+  /\b(car|traffic|vehicle)\b/.test(storyText),
+  /\b(guided|helped|led) her (back|to safety|onto the pavement)\b/.test(storyText),
 ];
-if (retiredRescueFingerprint.every((phrase) => storyText.includes(phrase))) {
+if (retiredRescueSignals.filter(Boolean).length >= 3) {
   productionIssues.push('retired street-crossing rescue story is still active; replace it with a genuinely new story');
 }
 type G = {kind: string; key: string; f: number; msg: string};
