@@ -5,13 +5,15 @@ import {PersonP, seq} from '../../engine/chars/rig';
 import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
 import type {CartP} from '../../engine/kits/grocery/store';
 export type BasketP = {p: V3; ry?: number; roll?: number; broken?: boolean; fruit?: number; spin?: number; spilled?: boolean};
-export type PhoneP = {p: V3; ry?: number; tilt?: number};
+// pitch rotates the phone from a screen-up pavement pose to an upright hand-held pose.
+export type PhoneP = {p: V3; ry?: number; tilt?: number; pitch?: number};
 export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: CarP[]; meters: MeterP[]; things: Things; clock: number; nStoryCars: number; basket?: BasketP; phones: PhoneP[]};
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const mix=(a:number,b:number,t:number)=>a+(b-a)*clamp(t);
 export function stage(f:number):Stage {
  const s=shotAt(f),lf=s.lf,t=clamp(lf/Math.max(1,s.len)),P:PersonP[]=[],phones:PhoneP[]=[];
- const phone=(x:number,z:number,tilt=0,y=0.94)=>phones.push({p:[x,y,z],ry:0.12,tilt});
+ // Keep the dropped phone flat on the pavement until the pickup action.
+ const phone=(x:number,z:number,tilt=0,y=0.08,pitch=-Math.PI/2)=>phones.push({p:[x,y,z],ry:0.12,tilt,pitch});
  switch(s.name){
   case 'hook':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'walk','neutral'],[72,'walk','worried']]),gaze:[2,1,8]});
@@ -28,15 +30,15 @@ export function stage(f:number):Stage {
   case 'rescue':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'walk','neutral']]),gaze:[2,1,8]});
    P.push({who:'youngman',p:[mix(0.9,0.1,t),0,7.8],view:'side',...seq(lf,[[0,'reach','worried'],[72,'present','happy']]),gaze:[1,1,7.2]});
-   phone(mix(-0.9,0.1,t),7.3,0.12,mix(0.94,1.42,t)); break;
+   phone(mix(-0.9,0.1,t),7.3,0.12,mix(0.08,1.42,t),mix(-Math.PI/2,0,t)); break;
   case 'reveal':
    P.push({who:'shopper',p:[mix(2.2,1.1,t),0,7.1],...seq(lf,[[0,'lookSide','worried'],[68,'cheer','happy']]),gaze:[0.4,1,7.4]});
    P.push({who:'youngman',p:[0.1,0,7.8],...seq(lf,[[0,'wave','happy'],[70,'present','happy']]),gaze:[1,1,7.2]});
-   phone(0.1,7.3,0.12,1.42); break;
+   phone(0.1,7.3,0.12,1.42,0); break;
   case 'payoff':
    P.push({who:'shopper',p:[1.1,0,7.1],...seq(lf,[[0,'cheer','happy'],[78,'idle','happy']]),gaze:[0.2,1,7.4]});
    P.push({who:'youngman',p:[0.1,0,7.8],...seq(lf,[[0,'present','happy'],[65,'wave','happy']]),gaze:[1,1,7.2]});
-   phone(1.0,7.2,0,1.15); break;
+   phone(1.0,7.2,0,1.15,0); break;
   default:
    P.push({who:'youngman',p:[0,0,7.5],act:'idle',expr:'neutral'});
    P.push({who:'shopper',p:[1.5,0,7.5],act:'idle',expr:'neutral'});
