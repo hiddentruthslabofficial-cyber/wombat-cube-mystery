@@ -44,10 +44,14 @@ export const SetBefore: React.FC<P> = ({d, f, st, tod}) => (<>
   <Set m={d} f={f} /><Town tod={tod} /><StreetClock hours={st.clock} />
   {st.cars.map((c, i) => <Car key={i} c={c} />)}
 </>);
-const PhoneProp: React.FC<{p: [number,number,number]; ry?: number; tilt?: number}> = ({p,ry=0,tilt=0}) => <group position={p} rotation={[0,ry,tilt]}>
-  <mesh geometry={phoneGeo} material={phoneBody} castShadow />
-  <mesh geometry={screenGeo} material={phoneScreen} position={[0,0,0.014]} />
-</group>;
+const PhoneProp: React.FC<{p: [number,number,number]; ry?: number; tilt?: number}> = ({p,ry=0,tilt=0}) => {
+  // Grounded phones lie flat with the screen facing upward; recovered phones stay upright in the hand.
+  const onGround = p[1] < 0.3;
+  return <group position={p} rotation={[onGround ? -Math.PI / 2 : 0, ry, tilt]}>
+    <mesh geometry={phoneGeo} material={phoneBody} castShadow />
+    <mesh geometry={screenGeo} material={phoneScreen} position={[0,0,0.014]} />
+  </group>;
+};
 export const SetAfter: React.FC<P> = ({st}) => <>
   {st.basket && <BasketProp b={st.basket} />}
   {st.phones.map((p,i)=><PhoneProp key={'phone'+i} p={p.p} ry={p.ry} tilt={p.tilt} />)}
