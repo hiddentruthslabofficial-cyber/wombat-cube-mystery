@@ -11,7 +11,8 @@ const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const mix=(a:number,b:number,t:number)=>a+(b-a)*clamp(t);
 export function stage(f:number):Stage {
  const s=shotAt(f),lf=s.lf,t=clamp(lf/Math.max(1,s.len)),P:PersonP[]=[],phones:PhoneP[]=[];
- const phone=(x:number,z:number,tilt=0,y=0.94)=>phones.push({p:[x,y,z],ry:0.12,tilt});
+ // A dropped phone rests on the pavement; only the later pickup/presentation beats lift it.
+ const phone=(x:number,z:number,tilt=0,y=0.06)=>phones.push({p:[x,y,z],ry:0.12,tilt});
  switch(s.name){
   case 'hook':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'walk','neutral'],[72,'walk','worried']]),gaze:[2,1,8]});
