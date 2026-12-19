@@ -48,7 +48,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           python -m pip install --upgrade pip
-          python -m pip install --no-cache-dir kokoro-onnx==0.6.1 soundfile
+          python -m pip install --no-cache-dir kokoro-onnx==0.6.1 soundfile numpy pillow
 
       - name: Download and verify open Kokoro male voice model
         run: |
@@ -78,6 +78,17 @@ jobs:
 
       - name: Analyze rendered video and audio
         run: python3 src/engine/tools/analyze_video.py out/02_wombat_v1_full.mp4
+
+      - name: Generate frame contact sheets and full-rate motion report
+        run: python src/engine/tools/sheet.py out/02_wombat_v1_full.mp4 out/frame-qa 0.25
+
+      - name: Upload frame-by-frame QA evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: 02-wombat-v1-frame-qa
+          path: animated-shorts-kit/code/out/frame-qa/
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Upload verified video artifact
         uses: actions/upload-artifact@v4
