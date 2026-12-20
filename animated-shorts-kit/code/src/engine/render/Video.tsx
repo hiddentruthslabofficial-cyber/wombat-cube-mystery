@@ -4,7 +4,8 @@ import {AbsoluteFill, useCurrentFrame, useVideoConfig, Audio, staticFile} from '
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
-import {LOOK_LIGHT, LOOK_SKY} from '../look/look';
+import {LOOK_LIGHT, LOOK_SKY, type Tod} from '../look/look';
+import {TOD} from '@story/look';
 import {TOTAL, warp} from '../core/clock';
 import {stage, velocities} from '../core/staging';
 import {camAt, applyCam, flashAt, Cam} from '../camera/camera';
@@ -15,14 +16,14 @@ export {TOTAL};
 
 const Rig: React.FC<{c: Cam}> = ({c}) => { const {camera} = useThree(); camera.layers.enableAll(); applyCam(camera as THREE.PerspectiveCamera, c); return null; };
 
-const Lights: React.FC<{at: THREE.Vector3}> = ({at}) => {
-  const L = LOOK_LIGHT, target = React.useMemo(() => new THREE.Object3D(), []);
+const Lights: React.FC<{at: THREE.Vector3; tod: Tod}> = ({at, tod}) => {
+  const L = LOOK_LIGHT, golden = tod === 'golden', target = React.useMemo(() => new THREE.Object3D(), []);
   target.position.set(at.x, 0, at.z);
   return (<>
     <primitive object={target} />
-    <ambientLight intensity={L.ambI} color={L.amb} />
-    <hemisphereLight args={[L.skyFill, L.groundFill, L.hemiI]} />
-    <directionalLight position={[at.x + L.sunOff[0], L.sunOff[1], at.z + L.sunOff[2]]} target={target} intensity={L.sunI} color={L.sun} castShadow
+    <ambientLight intensity={golden ? 0.32 : L.ambI} color={golden ? '#ffe0bd' : L.amb} />
+    <hemisphereLight args={[golden ? '#f5bd91' : L.skyFill, golden ? '#765b50' : L.groundFill, golden ? 0.72 : L.hemiI]} />
+    <directionalLight position={[at.x + L.sunOff[0], L.sunOff[1], at.z + L.sunOff[2]]} target={target} intensity={golden ? 3.0 : L.sunI} color={golden ? '#ffbd78' : L.sun} castShadow
       shadow-mapSize={[2048, 2048]} shadow-camera-left={-20} shadow-camera-right={20} shadow-camera-top={20} shadow-camera-bottom={-20} shadow-bias={-0.0004} />
   </>);
 };
@@ -45,17 +46,18 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
 export const Video: React.FC = () => {
   const fr = useCurrentFrame(), {width, height} = useVideoConfig(), rt = fr / 30, f = warp(rt) * 30;
   const d = useSetData(), st = stage(f), cc = camAt(rt), cam = cc.p, vel = velocities(f, st), fl = flashAt(rt);
+  const tod: Tod = [...TOD].reverse().find(([start]) => rt >= start)?.[1] ?? 'day';
   return (
     <AbsoluteFill style={{backgroundColor:'#000'}}>
       {AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
       <ThreeCanvas width={width} height={height} shadows camera={{fov:38,near:0.05,far:450}} style={{filter:'saturate(1.14) contrast(1.07)'}}>
-        <color attach="background" args={[LOOK_SKY.day.cap]} />
+        <color attach="background" args={[LOOK_SKY[tod].cap]} />
         <Rig c={cc} />
-        <Lights at={cc.anchor} />
-        <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod="day" />
+        <Lights at={cc.anchor} tod={tod} />
+        <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
         {st.people.map((p,i)=><Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}
-        <SetAfter d={d} f={f} st={st} cam={cam} vel={vel} tod="day" />
+        <SetAfter d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
       </ThreeCanvas>
       <AbsoluteFill style={{pointerEvents:'none',background:'radial-gradient(ellipse at center, transparent 54%, rgba(8,13,24,0.30) 100%), linear-gradient(180deg, rgba(255,190,120,0.10), rgba(20,35,60,0.08))',mixBlendMode:'soft-light'}} />
       {fl>0 && <AbsoluteFill style={{backgroundColor:'#fff',opacity:fl}} />}
