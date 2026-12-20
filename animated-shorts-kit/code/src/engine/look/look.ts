@@ -18,7 +18,15 @@ export const LOOK_LIGHT = {sun: '#fff3e0', sunI: 3.5, sunOff: [8, 9, 7] as [numb
 
 type Sky = {stops: [number, string][]; cap: string; skyline: [string, string]; cloud: string; cloudShade: string; glow?: [number, string]};
 const SKY: Sky = {stops: [[0, '#4a86d8'], [0.6, '#9cc4ee'], [1, '#e8eff4']], cap: '#4a86d8', skyline: ['rgba(160,184,220,.7)', 'rgba(140,164,206,.75)'], cloud: 'rgba(255,255,255,.95)', cloudShade: 'rgba(170,182,220,.45)'};
-export const LOOK_SKY: Record<Tod, Sky> = {day: SKY, golden: SKY, workshop: SKY, indoor: SKY};
+const GOLDEN_SKY: Sky = {
+  stops: [[0, '#65445f'], [0.58, '#c97958'], [1, '#f0bd86']],
+  cap: '#65445f',
+  skyline: ['rgba(115,82,105,.78)', 'rgba(174,111,91,.82)'],
+  cloud: 'rgba(255,222,190,.92)',
+  cloudShade: 'rgba(120,77,91,.48)',
+  glow: [0.62, '#f2a56f'],
+};
+export const LOOK_SKY: Record<Tod, Sky> = {day: SKY, golden: GOLDEN_SKY, workshop: SKY, indoor: SKY};
 
 /** colours are used as given (no harmonising) */
 export const lookPal = (c: string) => c;
