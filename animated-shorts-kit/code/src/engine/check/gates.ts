@@ -27,6 +27,17 @@ if (!AUDIO.voice) productionIssues.push('AUDIO.voice is not configured');
 if (!Number.isFinite(END_REAL) || END_REAL < 35 || END_REAL > 58) productionIssues.push(`story duration ${END_REAL}s is outside the required 35–58s Short range`);
 if (Object.keys(SHOT_REAL).length < 4) productionIssues.push(`only ${Object.keys(SHOT_REAL).length} story beats are configured (need at least 4)`);
 if (WORDS.length < 40) productionIssues.push(`only ${WORDS.length} timed narration words are configured (need at least 40)`);
+// A provisional clock must never pass as a voice-synced production timeline.
+if (WORDS.length >= 40) {
+  let previousEnd = 0;
+  for (const [word, start, end] of WORDS) {
+    if (!word.trim() || !Number.isFinite(start) || !Number.isFinite(end) || start < previousEnd || end <= start || end > END_REAL) {
+      productionIssues.push('invalid or overlapping narration word timings');
+      break;
+    }
+    previousEnd = end;
+  }
+}
 
 // Reject the retired street-crossing rescue setup before a successful quality run can
 // trigger the separate YouTube workflow. This is a narrow story fingerprint, not a
