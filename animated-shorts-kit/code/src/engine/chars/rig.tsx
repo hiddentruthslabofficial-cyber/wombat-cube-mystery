@@ -125,8 +125,10 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
   run: (c) => {
     const p = walk(c, 1.35, c.pace * 1.65), ph = TAU * c.pace * 1.65 * c.t + c.s * 2;
     p.lean = c.view === 'side' ? 0.22 : 0.12;
-    p.aR = [-0.62 + 0.12 * Math.sin(ph), 0.30 + 0.10 * Math.cos(ph), 0];
-    p.aL = [0.62 - 0.12 * Math.sin(ph), 0.30 - 0.10 * Math.cos(ph), 0];
+    // Keep the arms in opposition to the legs, rather than holding them
+    // forward/backward throughout the run. Preserve the view-specific walk swing.
+    p.aR = [p.aR[0] * 1.35, 0.65 + 0.16 * Math.cos(ph), 0];
+    p.aL = [p.aL[0] * 1.35, 0.65 - 0.16 * Math.cos(ph), 0];
     p.y = 0.045 * pos(Math.cos(2 * ph)); p.tilt = -0.055 + 0.035 * Math.sin(ph);
     return p;
   },
