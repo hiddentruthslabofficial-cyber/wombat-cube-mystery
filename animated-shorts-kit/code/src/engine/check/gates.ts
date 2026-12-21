@@ -27,6 +27,16 @@ if (!AUDIO.voice) productionIssues.push('AUDIO.voice is not configured');
 if (!Number.isFinite(END_REAL) || END_REAL < 35 || END_REAL > 58) productionIssues.push(`story duration ${END_REAL}s is outside the required 35–58s Short range`);
 if (Object.keys(SHOT_REAL).length < 4) productionIssues.push(`only ${Object.keys(SHOT_REAL).length} story beats are configured (need at least 4)`);
 if (WORDS.length < 40) productionIssues.push(`only ${WORDS.length} timed narration words are configured (need at least 40)`);
+// Beat boundaries must be usable on the real voice clock. Duplicate or
+// out-of-range boundaries can silently skip scenes or freeze a transition.
+const beatTimes = Object.entries(SHOT_REAL);
+if (beatTimes.some(([, t]) => !Number.isFinite(t) || t < 0 || t >= END_REAL)) {
+  productionIssues.push('story beat time is outside the narration');
+}
+const sortedBeatTimes = beatTimes.map(([, t]) => t).sort((a, b) => a - b);
+if (sortedBeatTimes.some((t, i) => i > 0 && t - sortedBeatTimes[i - 1] < 1 / 30)) {
+  productionIssues.push('story beats overlap within one frame');
+}
 // A provisional clock must never pass as a voice-synced production timeline.
 if (WORDS.length >= 40) {
   let previousEnd = 0;
