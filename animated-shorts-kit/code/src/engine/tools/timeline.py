@@ -14,7 +14,10 @@ W = [(w.strip(), round(s, 3), round(e, 3)) for w, s, e in W if w.strip()]
 toks, marks = [], {}
 for t in open(scr).read().split():
     m = re.fullmatch(r'\[(\w+)\]', t)
-    if m: marks[len(toks)] = m.group(1)
+    if m:
+        if len(toks) in marks or m.group(1) in marks.values():
+            raise SystemExit('TIMELINE FAIL: duplicate or adjacent story beat marker')
+        marks[len(toks)] = m.group(1)
     else: toks.append(t)
 a, b = [norm(t) for t in toks], [norm(w[0]) for w in W]
 sm = difflib.SequenceMatcher(a=a, b=b, autojunk=False); idx = {}
@@ -28,6 +31,8 @@ if any(not (0 <= start < end) for _, start, end in W):
     raise SystemExit('TIMELINE FAIL: invalid word interval')
 if any(W[i][1] < W[i-1][2] for i in range(1, len(W))):
     raise SystemExit('TIMELINE FAIL: overlapping word intervals')
+if not marks:
+    raise SystemExit('TIMELINE FAIL: no story beat markers')
 if any(i not in idx for i in marks):
     raise SystemExit('TIMELINE FAIL: a story beat does not match the narration')
 if len(idx) / len(toks) < 0.9:
@@ -37,6 +42,8 @@ def wordOf(i):   # script token i -> whisper word index (nearest matched after)
         if j in idx: return idx[j]
     return len(W) - 1
 dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', wav]).decode())
+if dur <= 0 or any(end > dur + 0.05 for _, _, end in W):
+    raise SystemExit('TIMELINE FAIL: word timings exceed voice duration')
 shot_real = {}
 for i, name in sorted(marks.items()):
     shot_real[name] = 0.0 if not shot_real else W[wordOf(i)][1]
