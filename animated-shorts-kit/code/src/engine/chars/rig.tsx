@@ -113,7 +113,7 @@ function walk(c: Ctx, amp = 1, pace = c.pace): Pose {
     p.aR = [0.12 + 0.07 * Math.sin(ph - 0.3), 0.22 + 0.18 * Math.sin(ph + 0.2), 0]; p.aL = [0.12 - 0.07 * Math.sin(ph - 0.3), 0.22 - 0.18 * Math.sin(ph + 0.2), 0];
     p.hd = 0.045 * Math.sin(ph - 0.6);
   }
-  p.y = 0.014 * amp * pos(Math.cos(2 * ph));           // spring at the passing position
+  p.y = 0; // Grounded walk: hip height is solved from the supporting foot below; avoid lifting both feet off the floor.
   p.hat = 0.012 * Math.sin(2 * ph - 1.5);             // hat lags the head bob (follow-through)
   p.hy = -0.006 * Math.cos(2 * ph - 0.8);
   p.tsy = 1 + 0.018 * Math.cos(2 * ph + 0.4);
