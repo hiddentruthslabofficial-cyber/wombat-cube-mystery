@@ -20,6 +20,18 @@ a, b = [norm(t) for t in toks], [norm(w[0]) for w in W]
 sm = difflib.SequenceMatcher(a=a, b=b, autojunk=False); idx = {}
 for blk in sm.get_matching_blocks():
     for k in range(blk.size): idx[blk.a + k] = blk.b + k
+# Never silently align a missing narration beat to an unrelated later word.
+# A production timeline must be based on actual, non-overlapping audio timings.
+if not W or not toks:
+    raise SystemExit('TIMELINE FAIL: empty narration or word timings')
+if any(not (0 <= start < end) for _, start, end in W):
+    raise SystemExit('TIMELINE FAIL: invalid word interval')
+if any(W[i][1] < W[i-1][2] for i in range(1, len(W))):
+    raise SystemExit('TIMELINE FAIL: overlapping word intervals')
+if any(i not in idx for i in marks):
+    raise SystemExit('TIMELINE FAIL: a story beat does not match the narration')
+if len(idx) / len(toks) < 0.9:
+    raise SystemExit('TIMELINE FAIL: narration differs from script; review transcription')
 def wordOf(i):   # script token i -> whisper word index (nearest matched after)
     for j in range(i, len(toks)):
         if j in idx: return idx[j]
