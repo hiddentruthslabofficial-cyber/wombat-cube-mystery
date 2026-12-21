@@ -1,6 +1,6 @@
-[hook] A woman's phone slipped from her coat pocket and skidded across the busy sidewalk. Nobody noticed; she kept walking, unaware it was gone.
-[setup] A young man behind her heard the phone scrape the pavement. He spotted it spinning near the feet of the passing crowd and hurried after it.
-[pressure] A gust pushed the phone farther away. The young man dodged around two shoppers, nearly lost his footing, then reached out as the phone skidded toward the curb.
+[hook] A woman's phone slipped from her coat pocket and skidded across the sidewalk. She kept walking, unaware it was gone.
+[setup] A young man behind her heard the phone scrape the pavement. He spotted it spinning near a shopper's feet and hurried after it.
+[pressure] The phone kept skidding toward the curb. The young man threaded past the stationary shopper and reached out as it slid away.
 [escalation] He bent down, caught the phone just before it reached the curb, and checked that its screen was still intact. The woman was already several steps away.
 [reveal] He called out and held the phone high. The woman turned, searched her empty pocket, and suddenly understood what had happened.
 [payoff] She hurried back, took her phone with both hands, and smiled in relief. The young man gave a modest wave and continued on. A small act of attention saved her a long, anxious search.
