@@ -31,9 +31,9 @@ jobs:
           RUN_ID: ${{ inputs.run_id }}
         run: |
           set -euo pipefail
-          RUN_JSON="$(gh run view "$RUN_ID" --repo "$GH_REPO" --json status,conclusion,workflowName)"
+          RUN_JSON="$(gh run view "$RUN_ID" --repo "$GH_REPO" --json status,conclusion,workflowName,headBranch,event)"
           echo "$RUN_JSON" > run.json
-          RUN_JSON="$(cat run.json)" python -c 'import json,os,sys; d=json.loads(os.environ["RUN_JSON"]); ok=d.get("status")=="completed" and d.get("conclusion")=="success" and d.get("workflowName")=="Stickman cinematic quality checks"; print("Render run validation:", "PASS" if ok else "BLOCKED"); sys.exit(0 if ok else 1)' 
+          RUN_JSON="$(cat run.json)" python -c 'import json,os,sys; d=json.loads(os.environ["RUN_JSON"]); ok=d.get("status")=="completed" and d.get("conclusion")=="success" and d.get("workflowName")=="Stickman cinematic quality checks" and d.get("headBranch")=="fix/cinematic-10-point-quality" and d.get("event") in ("push","workflow_dispatch"); print("Render run validation:", "PASS" if ok else "BLOCKED"); sys.exit(0 if ok else 1)' 
       - name: Download verified render artifact
         uses: actions/download-artifact@v4
         with:
