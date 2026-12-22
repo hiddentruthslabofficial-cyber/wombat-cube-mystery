@@ -21,6 +21,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  parallel-scene-checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: animated-shorts-kit/code
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: animated-shorts-kit/code/package-lock.json
+      - run: npm ci
+      - name: Typecheck scene code
+        run: npm run typecheck:cinematic
+      - name: Check scene and camera gates
+        run: npm run check:cinematic
+
   story-beat-audit:
     runs-on: ubuntu-latest
     steps:
