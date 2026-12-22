@@ -10,7 +10,7 @@ export const TAKES:Take[]=[
  {name:'setup',why:'Push toward the young man as he notices the phone and breaks into a run.',keys:[
   K(R.setup,'youngman','MS',-90,5,40,{push:1.04,track:6}),
   K(R.setup+1.4,'youngman','FS',-90,6,40,{move:'whip',lead:0.14,dur:0.4,push:1.05,pan:true,smooth:2}),
-  K(R.setup+2.8,['youngman','shopper'],'MS',0,9,42,{move:'dolly',lead:0.2,dur:0.8,push:1.02})]},
+  K(R.setup+2.8,['youngman','shopper'],'MS',180,9,42,{move:'dolly',lead:0.2,dur:0.8,push:1.02})]},
  {name:'pressure',why:'Track around the passing shopper as the phone skids toward the curb.',keys:[
   K(R.pressure,'youngman','MS',0,6,60,{push:1.04,track:7}),
   K(R.pressure+1.4,'youngman','MCU',0,4,60,{move:'dolly',lead:0.18,dur:0.7,push:1.08}),
@@ -18,7 +18,7 @@ export const TAKES:Take[]=[
  {name:'rescue',why:'Drop low with the reaching hand, then reveal the recovered phone in a moving two-shot.',keys:[
   K(R.rescue,'youngman','FS',0,5,38,{push:1.04,track:5}),
   K(R.rescue+1.3,'youngman','MCU',0,4,32,{move:'dolly',lead:0.16,dur:0.7,push:1.1}),
-  K(R.rescue+2.8,['youngman','shopper'],'MS',0,7,40,{move:'arc',lead:0.2,dur:0.9,push:1.04})]},
+  K(R.rescue+2.8,['youngman','shopper'],'MS',180,7,40,{move:'arc',lead:0.2,dur:0.9,push:1.04})]},
  {name:'reveal',why:'Pan from his raised hand to the woman realizing what she lost.',keys:[
   K(R.reveal,'youngman','MS',90,5,38,{push:1.05,track:5}),
   K(R.reveal+1.3,'shopper','MCU',-18,4,34,{move:'dolly',lead:0.16,dur:0.7,push:1.08}),
