@@ -305,6 +305,16 @@ export function camAt(rt: number): Cam {
       const k = (cart.sc ?? 1) * CART_K;
       check(cart.p, cart.ry ?? 0, [0.33 * k, 0.525 * k, 0.24 * k], 0.525 * k);
     }
+    // Static scene props share the same bounds as subject framing. These are
+    // centered world-space half extents, not ground-level positions.
+    for (const [center, radius] of Object.values(PROPS)) {
+      const half: V3 = typeof radius === 'number' ? [radius, radius, radius] : radius;
+      if (half.every(v => Number.isFinite(v) && v > 0) && center.every(Number.isFinite)) {
+        check(center, 0, half, center[1]);
+      }
+    }
+    // Parking meters are also staged obstacles, not just camera subjects.
+    for (const meter of st.meters) check(meter.p, 0, [0.14, 0.725, 0.14], meter.p[1] + 0.725);
     if (limit < distance) p.copy(anchor).addScaledVector(direction, limit);
   }
   const F = {fov: fovS / ws, anchor};
