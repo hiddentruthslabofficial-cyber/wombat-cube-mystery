@@ -275,6 +275,38 @@ export function camAt(rt: number): Cam {
   for (let q = -n; q <= n; q++) { const t = cl(rt + q / 30, tk.t0, tk.t1 - 1 / 30), w = n + 1 - Math.abs(q), z = solvedAt(t);
     p.addScaledVector(z.p, w); fwd.addScaledVector(z.fwd, w); fovS += z.fov * w; anchor.addScaledVector(z.anchor, w); ws += w; }
   p.multiplyScalar(1 / ws); fwd.normalize(); anchor.multiplyScalar(1 / ws);
+  // Shared camera clearance: keep the sightline to the subject clear of staged vehicles.
+  // Apply after operator smoothing so every story using this engine benefits.
+  // Vehicle bounds match the dimensions used by sampleAt above.
+  const st = stage(oldF(rt));
+  const sight = p.clone().sub(anchor);
+  const distance = sight.length();
+  if (distance > 0.001) {
+    const direction = sight.clone().normalize();
+    let limit = distance;
+    const check = (center: V3, angle: number, half: V3, height: number) => {
+      // Transform the segment into the obstacle's local coordinate system.
+      const c = Math.cos(angle), sn = Math.sin(angle);
+      const local = (v: THREE.Vector3) => V(v.x * c - v.z * sn, v.y, v.x * sn + v.z * c);
+      const origin = local(anchor.clone().sub(V(center[0], height, center[2])));
+      const dir = local(direction);
+      const box = new THREE.Box3(V(-half[0], -half[1], -half[2]), V(half[0], half[1], half[2]));
+      // Ignore a box containing the subject anchor: moving the camera cannot
+      // resolve that case safely; the staging/QA checks must handle it.
+      if (box.containsPoint(origin)) return;
+      const hit = new THREE.Ray(origin, dir).intersectBox(box, new THREE.Vector3());
+      if (hit) {
+        const d = hit.distanceTo(origin);
+        if (d < limit) limit = Math.max(0.3, d - 0.2);
+      }
+    };
+    for (const car of st.cars) check(car.p, car.ry ?? 0, [2.1, 0.83, 0.9], 0.83);
+    for (const cart of st.carts) {
+      const k = (cart.sc ?? 1) * CART_K;
+      check(cart.p, cart.ry ?? 0, [0.33 * k, 0.525 * k, 0.24 * k], 0.525 * k);
+    }
+    if (limit < distance) p.copy(anchor).addScaledVector(direction, limit);
+  }
   const F = {fov: fovS / ws, anchor};
   const l = p.clone().addScaledVector(fwd, 10);
   const roll = ((s.roll ?? 0) + ((s.roll1 ?? s.roll ?? 0) - (s.roll ?? 0)) * easeF(s.ease, moving ? 0 : 1)) * D2R;
