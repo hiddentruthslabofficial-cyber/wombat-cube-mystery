@@ -34,7 +34,7 @@ def main() -> None:
         line = raw.strip()
         if not line:
             continue
-        m = re.match(r"^\[(hook|setup|pressure|escalation|reveal|payoff)\]\s*(.+)$", line, re.I)
+        m = re.match(r"^\[(hook|setup|pressure|rescue|escalation|reveal|payoff)\]\s*(.+)$", line, re.I)
         if not m:
             continue
         label, body = m.group(1).lower(), m.group(2).strip()
