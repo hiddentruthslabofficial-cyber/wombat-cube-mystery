@@ -114,6 +114,9 @@ jobs:
       - name: Cinematic scene and camera gates
         run: npm run check:cinematic
 
+      - name: Verify generated production timeline
+        run: npm run check:voice-timeline
+
       - name: Render final cinematic Short
         run: npm run render:cinematic
 
@@ -145,7 +148,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: [typescript, scene-gates, production-gates, voice-timeline, voice-tool-syntax, analysis-tool-syntax, sheet-tool-syntax, dependencies, script-format, duration-config]
+        task: [typescript, scene-gates, voice-tool-syntax, analysis-tool-syntax, sheet-tool-syntax, dependencies, script-format, duration-config]
     defaults:
       run:
         working-directory: animated-shorts-kit/code
@@ -164,8 +167,6 @@ jobs:
           case "$TASK" in
             typescript) npm run typecheck:cinematic ;;
             scene-gates) npm run check:cinematic -- --scene-only ;;
-            production-gates) npm run check:cinematic ;;
-            voice-timeline) npm run check:voice-timeline ;;
             voice-tool-syntax) python3 -m py_compile src/engine/tools/generate_voice.py ;;
             analysis-tool-syntax) python3 -m py_compile src/engine/tools/analyze_video.py ;;
             sheet-tool-syntax) python3 -m py_compile src/engine/tools/sheet.py ;;
