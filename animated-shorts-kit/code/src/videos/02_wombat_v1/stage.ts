@@ -29,7 +29,10 @@ export function stage(f:number):Stage {
   case 'rescue':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral']]),gaze:[2,1,8]});
    P.push({who:'youngman',p:[mix(0.9,0.1,t),0,7.8],view:'side',...seq(lf,[[0,'reach','worried'],[72,'present','happy']]),gaze:[1,1,7.2]});
-   phone(mix(-0.9,0.1,t),7.3,0.12,mix(0.94,1.42,t)); break;
+   // Start on the pavement at the end of pressure; lift only after the reach.
+   { const lift=clamp((t-0.22)/0.58);
+     phone(mix(-0.8,0.1,lift),7.3,mix(0.52,0.12,lift),mix(0.06,1.42,lift)); }
+   break;
   case 'reveal':
    P.push({who:'shopper',p:[mix(2.2,1.1,t),0,7.1],...seq(lf,[[0,'lookSide','worried'],[68,'cheer','happy']]),gaze:[0.4,1,7.4]});
    P.push({who:'youngman',p:[0.1,0,7.8],...seq(lf,[[0,'wave','happy'],[70,'present','happy']]),gaze:[1,1,7.2]});
@@ -37,7 +40,8 @@ export function stage(f:number):Stage {
   case 'payoff':
    P.push({who:'shopper',p:[1.1,0,7.1],...seq(lf,[[0,'cheer','happy'],[78,'idle','happy']]),gaze:[0.2,1,7.4]});
    P.push({who:'youngman',p:[0.1,0,7.8],...seq(lf,[[0,'present','happy'],[65,'wave','happy']]),gaze:[1,1,7.2]});
-   phone(1.0,7.2,0,1.15); break;
+   // Continue the presentation from reveal, then move toward the recipient.
+   phone(mix(0.1,1.0,t),mix(7.3,7.2,t),mix(0.12,0,t),mix(1.42,1.15,t)); break;
   default:
    P.push({who:'youngman',p:[0,0,7.5],act:'idle',expr:'neutral'});
    P.push({who:'shopper',p:[1.5,0,7.5],act:'idle',expr:'neutral'});
