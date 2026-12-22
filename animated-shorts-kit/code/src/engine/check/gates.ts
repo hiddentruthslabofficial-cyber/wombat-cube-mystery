@@ -84,6 +84,28 @@ if (WARP.length < 2 || WARP.some(([a,b], i) =>
   productionIssues.push('invalid or non-monotonic narration warp');
 }
 
+// Enforce an editorial beat at least every 2 seconds, including the tail.
+// Camera moves and cuts are both authored keys; this checks cadence, not visual quality.
+import {TAKES} from '@story/takes';
+const editTimes: number[] = [];
+for (const take of TAKES) {
+  for (const key of take.keys) {
+    if (!Number.isFinite(key.at) || key.at < 0 || key.at >= END_REAL) {
+      productionIssues.push(`invalid camera key in ${take.name}: ${key.at}`);
+    } else editTimes.push(key.at);
+  }
+}
+editTimes.sort((a, b) => a - b);
+if (!editTimes.length || editTimes[0] > 1 / 30) {
+  productionIssues.push('camera plan must start at frame zero');
+}
+for (let i = 0; i < editTimes.length; i++) {
+  const next = i + 1 < editTimes.length ? editTimes[i + 1] : END_REAL;
+  if (next - editTimes[i] > 2.0 + 1 / 30) {
+    productionIssues.push(`camera cadence gap ${(next - editTimes[i]).toFixed(2)}s at ${editTimes[i].toFixed(2)}s`);
+  }
+}
+
 // Reject the retired street-crossing rescue setup before a successful quality run can
 // trigger the separate YouTube workflow. This is a narrow story fingerprint, not a
 // general ban on traffic or crossing scenes in future original stories.
