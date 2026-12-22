@@ -62,6 +62,28 @@ if (WORDS.length >= 40) {
   }
 }
 
+// Captions must cover each timed word exactly once, in order.
+// Reject missing, overlapping and out-of-range caption spans.
+import {CAPS, VOICE_END, WARP} from '@story/timeline';
+let nextCaptionWord = 0;
+for (const [first, last] of CAPS) {
+  if (!Number.isInteger(first) || !Number.isInteger(last) ||
+      first !== nextCaptionWord || last < first || last >= WORDS.length) {
+    productionIssues.push('caption ranges are invalid or do not cover words in order');
+    break;
+  }
+  nextCaptionWord = last + 1;
+}
+if (nextCaptionWord !== WORDS.length) productionIssues.push('captions do not cover all narration words');
+if (!Number.isFinite(VOICE_END) || Math.abs(VOICE_END - END_REAL) > 1 / 30) {
+  productionIssues.push('voice end does not match the production timeline');
+}
+if (WARP.length < 2 || WARP.some(([a,b], i) =>
+    !Number.isFinite(a) || !Number.isFinite(b) ||
+    (i > 0 && (a <= WARP[i-1][0] || b <= WARP[i-1][1])))) {
+  productionIssues.push('invalid or non-monotonic narration warp');
+}
+
 // Reject the retired street-crossing rescue setup before a successful quality run can
 // trigger the separate YouTube workflow. This is a narrow story fingerprint, not a
 // general ban on traffic or crossing scenes in future original stories.
