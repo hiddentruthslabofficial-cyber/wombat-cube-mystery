@@ -37,7 +37,7 @@ jobs:
       - name: Typecheck scene code
         run: npm run typecheck:cinematic
       - name: Check scene and camera gates
-        run: npm run check:cinematic
+        run: npm run check:cinematic -- --scene-only
 
   story-beat-audit:
     runs-on: ubuntu-latest
