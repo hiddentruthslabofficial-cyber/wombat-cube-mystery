@@ -138,3 +138,39 @@ jobs:
           path: animated-shorts-kit/code/out/02_wombat_v1_full.mp4
           if-no-files-found: error
           retention-days: 7
+
+  independent-quality-checks:
+    name: Quality check / ${{ matrix.task }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [typescript, scene-gates, production-gates, voice-timeline, voice-tool-syntax, analysis-tool-syntax, sheet-tool-syntax, dependencies, script-format, duration-config]
+    defaults:
+      run:
+        working-directory: animated-shorts-kit/code
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: animated-shorts-kit/code/package-lock.json
+      - run: npm ci
+      - name: Run independent check
+        env:
+          TASK: ${{ matrix.task }}
+        run: |
+          case "$TASK" in
+            typescript) npm run typecheck:cinematic ;;
+            scene-gates) npm run check:cinematic -- --scene-only ;;
+            production-gates) npm run check:cinematic ;;
+            voice-timeline) npm run check:voice-timeline ;;
+            voice-tool-syntax) python3 -m py_compile src/engine/tools/generate_voice.py ;;
+            analysis-tool-syntax) python3 -m py_compile src/engine/tools/analyze_video.py ;;
+            sheet-tool-syntax) python3 -m py_compile src/engine/tools/sheet.py ;;
+            dependencies) npm ls --depth=0 ;;
+            script-format) python3 -c "from pathlib import Path; s=Path('src/videos/02_wombat_v1/script.txt').read_text(); assert len(s.split()) >= 40, 'script has fewer than 40 words'" ;;
+            duration-config) python3 -c "from pathlib import Path; assert 'END_REAL' in Path('src/videos/02_wombat_v1/timeline.ts').read_text(), 'missing duration configuration'" ;;
+            *) exit 1 ;;
+          esac
