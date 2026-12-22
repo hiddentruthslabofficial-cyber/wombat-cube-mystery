@@ -123,6 +123,19 @@ if (retiredRescueSignals.filter(Boolean).length >= 3) {
 type G = {kind: string; key: string; f: number; msg: string};
 const out: G[] = [];
 
+// Story continuity at beat boundaries. A cut may change framing, not world position.
+import {SH} from '../core/clock';
+for (let i = 1; i < SH.length; i++) {
+  const boundary = SH[i][1];
+  const before = stage(boundary - 1), after = stage(boundary);
+  for (const p of after.people) {
+    const prev = before.people.find(q => q.who === p.who);
+    if (!prev || p.bg || prev.bg || p.inCar || prev.inCar) continue;
+    const distance = Math.hypot(p.p[0] - prev.p[0], p.p[2] - prev.p[2]);
+    if (distance > 0.5) productionIssues.push(`character ${p.who} jumps ${distance.toFixed(2)}m at ${SH[i][0]}`);
+  }
+}
+
 // ---- LOGIC ----
 for (const i of logic()) out.push({kind: 'LOGIC', key: i.shot, f: i.f, msg: i.msg});
 
