@@ -24,11 +24,11 @@ export function stage(f:number):Stage {
    phone(mix(1.4,0.1,t),7.3,0.34); break;
   case 'pressure':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral']]),gaze:[2,1,8]});
-   P.push({who:'youngman',p:[mix(-0.5,0.9,t),0,7.8],view:'side',pace:0.78,...seq(lf,[[0,'run','worried'],[105,'reach','worried']]),gaze:[1,1,7.2]});
+   P.push({who:'youngman',p:[mix(-0.5,-0.55,t),0,7.8],view:'side',pace:0.78,...seq(lf,[[0,'run','worried'],[105,'reach','worried']]),gaze:[1,1,7.2]});
    phone(mix(0.1,-0.8,t),7.3,0.52); break;
   case 'rescue':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral']]),gaze:[2,1,8]});
-   P.push({who:'youngman',p:[mix(0.9,0.1,t),0,7.8],view:'side',...seq(lf,[[0,'reach','worried'],[72,'present','happy']]),gaze:[1,1,7.2]});
+   P.push({who:'youngman',p:[mix(-0.55,0.1,t),0,7.8],view:'side',...seq(lf,[[0,'reach','worried'],[72,'present','happy']]),gaze:[1,1,7.2]});
    // Start on the pavement at the end of pressure; lift only after the reach.
    { const lift=clamp((t-0.22)/0.58);
      phone(mix(-0.8,0.1,lift),7.3,mix(0.52,0.12,lift),mix(0.06,1.42,lift)); }
