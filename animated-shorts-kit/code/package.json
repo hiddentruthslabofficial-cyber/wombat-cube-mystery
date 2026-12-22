@@ -8,10 +8,11 @@
     "gates": "npm run check:cinematic",
     "still:cinematic": "remotion still src/index.ts Preview out/02_wombat_v1_still.png --frame=30",
     "preview:cinematic": "npm run gates && remotion render src/index.ts Preview out/02_wombat_v1_preview.mp4 --codec h264 --concurrency=2",
-    "render:cinematic": "npm run gates && remotion render src/index.ts Video out/02_wombat_v1_full.mp4 --codec h264 --concurrency=2",
+    "render:cinematic": "npm run gates && npm run check:voice-timeline && remotion render src/index.ts Video out/02_wombat_v1_full.mp4 --codec h264 --concurrency=2",
     "still": "npm run still:cinematic",
     "preview": "npm run preview:cinematic",
-    "analyze:video": "python3 src/engine/tools/analyze_video.py"
+    "analyze:video": "python3 src/engine/tools/analyze_video.py",
+    "check:voice-timeline": "node src/engine/check/voice-timeline-guard.cjs"
   },
   "dependencies": {
     "@react-three/fiber": "^8.18.0",
