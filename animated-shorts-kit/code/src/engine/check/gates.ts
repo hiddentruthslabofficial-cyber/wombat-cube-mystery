@@ -115,6 +115,6 @@ for (const [k, l] of groups) {
 lines.sort();
 console.log(lines.join('\n'));
 for (const issue of productionIssues) console.error(`PRODUCTION FAIL  ${issue}`);
-const failed = hard > 0 || productionIssues.length > 0;
+const failed = hard > 0 || (!process.argv.includes('--scene-only') && productionIssues.length > 0);
 console.log(`\nGATES: ${failed ? 'FAIL' : 'PASS'}  scene=${hard}  production=${productionIssues.length}  waived=${wv}  warnings=${soft}`);
 process.exit(failed ? 1 : 0);
