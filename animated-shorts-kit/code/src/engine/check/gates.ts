@@ -143,6 +143,22 @@ for (const i of logic()) out.push({kind: 'LOGIC', key: i.shot, f: i.f, msg: i.ms
 const cam = new THREE.PerspectiveCamera(40, ASPECT, 0.05, 80);
 for (let fr = 0; fr < TOTAL; fr++) {
   const rt = fr / 30, f = oldF(rt), st = stage(f), vel = velocities(f, st), c = camAt(rt); applyCam(cam, c);
+  // Reject invalid actor state before projecting it into the camera. NaN
+  // coordinates otherwise evade distance and framing comparisons silently.
+  const actorIds = new Set<string>();
+  let invalidStage = false;
+  for (const p of st.people) {
+    if (actorIds.has(p.who)) {
+      out.push({kind: 'LOGIC', key: c.key, f: fr, msg: `duplicate actor identity: ${p.who}`});
+      invalidStage = true;
+    }
+    actorIds.add(p.who);
+    if (!p.p.every(Number.isFinite)) {
+      out.push({kind: 'LOGIC', key: c.key, f: fr, msg: `non-finite actor position: ${p.who}`});
+      invalidStage = true;
+    }
+  }
+  if (invalidStage) continue;
   st.people.forEach((p, i) => {
     if (!p.inCar && !p.sit && Math.abs(p.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `${p.who} ${p.p[1] > 0 ? 'floating' : 'sunk'} y=${p.p[1].toFixed(2)}`});
     if (p.bg && Math.abs(p.p[0] - c.p.x) > 32) return;
