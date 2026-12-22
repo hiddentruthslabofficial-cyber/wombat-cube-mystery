@@ -79,7 +79,9 @@ jobs:
           uploads_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
           page_token = None
           duplicate_id = None
-          for _ in range(5):
+          # Scan the entire uploads playlist, not only the latest 250 videos.
+          seen_tokens = set()
+          while True:
               page = youtube.playlistItems().list(
                   part="contentDetails", playlistId=uploads_id,
                   maxResults=50, pageToken=page_token
@@ -96,6 +98,9 @@ jobs:
               if duplicate_id or not page.get("nextPageToken"):
                   break
               page_token = page["nextPageToken"]
+              if page_token in seen_tokens:
+                  sys.exit("Repeated uploads page token; refusing upload.")
+              seen_tokens.add(page_token)
 
           if duplicate_id:
               print("DUPLICATE_SKIPPED video_id=" + duplicate_id)
