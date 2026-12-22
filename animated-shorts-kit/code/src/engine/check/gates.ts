@@ -17,7 +17,7 @@ import {check} from './check_framing';
 import {logic} from './check_logic';
 import {GATE_WAIVERS} from '@story/solids';
 import {AUDIO} from '@story/set';
-import {END_REAL, SHOT_REAL, WORDS} from '@story/timeline';
+import {END_REAL, SHOT_REAL, SHOT_START, OLD_TOTAL, WORDS} from '@story/timeline';
 
 const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK'];
 // A clean geometry check is not proof that a finished Short exists. Block template stories
@@ -29,6 +29,19 @@ if (Object.keys(SHOT_REAL).length < 4) productionIssues.push(`only ${Object.keys
 if (WORDS.length < 40) productionIssues.push(`only ${WORDS.length} timed narration words are configured (need at least 40)`);
 // Beat boundaries must be usable on the real voice clock. Duplicate or
 // out-of-range boundaries can silently skip scenes or freeze a transition.
+// The staging clock and narration clock must describe the same beats.
+// Otherwise a shot can silently use the wrong narration interval.
+const stageBeatNames = Object.keys(SHOT_START);
+const realBeatNames = Object.keys(SHOT_REAL);
+if (stageBeatNames.some(n => !realBeatNames.includes(n)) || realBeatNames.some(n => !stageBeatNames.includes(n))) {
+  productionIssues.push('staging and narration beat names differ');
+}
+if (stageBeatNames.some(n => !Number.isFinite(SHOT_START[n]) || SHOT_START[n] < 0 || SHOT_START[n] >= OLD_TOTAL)) {
+  productionIssues.push('staging beat outside the staging clock');
+}
+const stageTimes = Object.values(SHOT_START).sort((a, b) => a - b);
+if (stageTimes.length && stageTimes[0] !== 0) productionIssues.push('staging must begin at frame zero');
+if (stageTimes.some((t, i) => i > 0 && t <= stageTimes[i - 1])) productionIssues.push('duplicate staging beat frame');
 const beatTimes = Object.entries(SHOT_REAL);
 if (beatTimes.some(([, t]) => !Number.isFinite(t) || t < 0 || t >= END_REAL)) {
   productionIssues.push('story beat time is outside the narration');
