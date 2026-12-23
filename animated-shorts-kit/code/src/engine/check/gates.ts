@@ -158,6 +158,20 @@ for (let fr = 0; fr < TOTAL; fr++) {
       invalidStage = true;
     }
   }
+  // Validate every moving/interactive world object too. Invalid vehicle or
+  // cart coordinates can poison collision, camera and floor checks alike.
+  for (const [kind, objects] of [['car', st.cars], ['cart', st.carts], ['meter', st.meters]] as const) {
+    objects.forEach((object, index) => {
+      if (!object.p.every(Number.isFinite)) {
+        out.push({kind: 'LOGIC', key: c.key, f: fr, msg: `non-finite ${kind} position at index ${index}`});
+        invalidStage = true;
+      }
+      if (object.ry !== undefined && !Number.isFinite(object.ry)) {
+        out.push({kind: 'LOGIC', key: c.key, f: fr, msg: `non-finite ${kind} rotation at index ${index}`});
+        invalidStage = true;
+      }
+    });
+  }
   if (invalidStage) continue;
   st.people.forEach((p, i) => {
     if (!p.inCar && !p.sit && Math.abs(p.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `${p.who} ${p.p[1] > 0 ? 'floating' : 'sunk'} y=${p.p[1].toFixed(2)}`});
