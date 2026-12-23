@@ -15,6 +15,7 @@ import {stage, velocities} from '../core/staging';
 import {computePose, PersonP} from '../chars/rig';
 import {SK, LOOKS, CART_K} from '../chars/charparts';
 import {TAKES, PROPS, KICKS, WHIPS, FLASHES} from '@story/takes';
+import {SOLIDS} from '@story/solids';
 import type {Size, Setup, Move, Take} from './takes_api';
 export type {Size, Setup, Move, Take};
 export {TAKES, PROPS, KICKS, WHIPS, FLASHES, oldF, realOf, span, shotEndReal, T};
@@ -312,6 +313,19 @@ export function camAt(rt: number): Cam {
       if (half.every(v => Number.isFinite(v) && v > 0) && center.every(Number.isFinite)) {
         check(center, 0, half, center[1]);
       }
+    }
+    // Static set geometry (buildings, facades, towers, parked cars and street furniture)
+    // is part of the shared camera-clearance solve too. Keep the camera on the subject
+    // side of the first solid hit instead of allowing a framing solution to pass through it.
+    const worldRay = new THREE.Ray(anchor.clone(), direction.clone());
+    for (const solid of SOLIDS) {
+      const [x0, x1, y0, y1, z0, z1] = solid;
+      const box = new THREE.Box3(V(x0, y0, z0), V(x1, y1, z1));
+      if (box.containsPoint(anchor)) continue;
+      const hit = worldRay.intersectBox(box, new THREE.Vector3());
+      if (!hit) continue;
+      const d = hit.distanceTo(anchor);
+      if (d > 0.08 && d < limit) limit = Math.max(0.3, d - 0.24);
     }
     // Parking meters are also staged obstacles, not just camera subjects.
     for (const meter of st.meters) check(meter.p, 0, [0.14, 0.725, 0.14], meter.p[1] + 0.725);
