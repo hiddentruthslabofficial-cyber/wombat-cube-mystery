@@ -329,7 +329,15 @@ export function camAt(rt: number): Cam {
     }
     // Parking meters are also staged obstacles, not just camera subjects.
     for (const meter of st.meters) check(meter.p, 0, [0.14, 0.725, 0.14], meter.p[1] + 0.725);
-    if (limit < distance) p.copy(anchor).addScaledVector(direction, limit);
+    if (limit < distance) {
+      // Moving the camera forward to clear an obstacle changes subject scale.
+      // Compensate the vertical FOV by the same distance ratio so the shared
+      // clearance solve cannot silently turn a safe full shot into a face crop.
+      const baseFov = fovS / ws;
+      const clearanceRatio = limit / distance;
+      p.copy(anchor).addScaledVector(direction, limit);
+      fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * clearanceRatio) / D2R * ws;
+    }
   }
   const F = {fov: fovS / ws, anchor};
   const l = p.clone().addScaledVector(fwd, 10);
