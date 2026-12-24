@@ -1,6 +1,6 @@
 // Moving camera plan for the original lost-phone sidewalk story.
 import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
-import {SHOT_REAL as R} from './timeline';
+import {SHOT_REAL as R, END_REAL as E} from './timeline';
 export const PROPS:Props={};
 export const TAKES:Take[]=[
  {name:'hook',why:'Follow the dropped phone, then rack the frame toward the woman walking away.',keys:[
@@ -13,7 +13,7 @@ export const TAKES:Take[]=[
   K(R.setup+1.4,'youngman','FS',-90,6,40,{move:'whip',lead:0.14,dur:0.4,push:1.05,pan:true,smooth:2}),
   K(R.setup+2.8,['youngman','shopper'],'MS',180,9,42,{move:'dolly',lead:0.2,dur:0.8,push:1.02}),
   K(R.setup+4.2,'youngman','FS',-90,7,38,{move:'arc',lead:0.18,dur:0.8,push:1.05,pan:true}),
-  K(9.7,'youngman','MCU',-60,5,36,{move:'dolly',lead:0.16,dur:0.7,push:1.07})]},
+  K(9.7,'youngman','MS',-60,5,36,{move:'dolly',lead:0.16,dur:0.7,push:1.04})]},
  {name:'pressure',why:'Track around the passing shopper as the phone skids toward the curb.',keys:[
   K(R.pressure,'youngman','MS',0,6,60,{push:1.04,track:7}),
   K(R.pressure+1.4,'youngman','MCU',0,4,60,{move:'dolly',lead:0.18,dur:0.7,push:1.08}),
@@ -37,6 +37,10 @@ export const TAKES:Take[]=[
   K(R.payoff,['youngman','shopper'],'MS',0,6,40,{push:1.04,track:6}),
   K(R.payoff+1.5,['youngman','shopper'],'MS',0,5,38,{move:'arc',lead:0.18,dur:1.0,push:1.06}),
   K(R.payoff+3.0,'youngman','WS',-90,10,44,{move:'pullpush',lead:0.2,dur:0.9,push:0.96,pan:true}),
+  K(E-5.2,['youngman','shopper'],'MS',35,7,40,{move:'arc',lead:0.18,dur:0.8,push:1.03}),
+  K(E-3.7,'shopper','MCU',-25,5,36,{move:'dolly',lead:0.16,dur:0.7,push:1.04}),
+  K(E-2.2,'youngman','MS',-55,7,40,{move:'arc',lead:0.18,dur:0.8,push:1.03}),
+  K(E-0.7,['youngman','shopper'],'WS',25,9,42,{move:'pullpush',lead:0.18,dur:0.8,push:1.02}),
 ]}
 ];
 export const KICKS:Kick[]=[];
