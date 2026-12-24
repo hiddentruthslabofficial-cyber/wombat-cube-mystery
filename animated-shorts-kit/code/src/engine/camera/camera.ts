@@ -336,6 +336,10 @@ export function camAt(rt: number): Cam {
       const baseFov = fovS / ws;
       const clearanceRatio = limit / distance;
       p.copy(anchor).addScaledVector(direction, limit);
+      // Clearance changes camera position; re-aim at the same subject anchor.
+      // Keeping the pre-clearance operator direction here creates parallax drift
+      // and can project a centered subject far outside the frame.
+      fwd.copy(anchor).sub(p).normalize();
       fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * clearanceRatio) / D2R * ws;
     }
   }
