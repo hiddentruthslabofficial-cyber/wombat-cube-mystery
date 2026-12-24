@@ -32,7 +32,7 @@ export const TAKES:Take[]=[
   K(R.reveal,'youngman','MS',90,5,38,{push:1.05,track:5}),
   K(R.reveal+1.3,'shopper','MCU',-18,4,34,{move:'dolly',lead:0.16,dur:0.7,push:1.08}),
   K(R.reveal+2.7,['youngman','shopper'],'MS',90,6,40,{move:'arc',lead:0.2,dur:0.9,push:1.05}),
-  K(R.reveal+4.1,'shopper','CU',-18,4,34,{move:'dolly',lead:0.16,dur:0.7,push:1.08})]},
+  K(R.reveal+4.1,'shopper','MCU',-18,4,36,{move:'dolly',lead:0.16,dur:0.7,push:1.04})]},
  {name:'payoff',why:'Hold on the grateful exchange, then pull back as he walks away.',keys:[
   K(R.payoff,['youngman','shopper'],'MS',0,6,40,{push:1.04,track:6}),
   K(R.payoff+1.5,['youngman','shopper'],'MS',0,5,38,{move:'arc',lead:0.18,dur:1.0,push:1.06}),
