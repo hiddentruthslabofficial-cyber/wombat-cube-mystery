@@ -13,7 +13,7 @@ export const TAKES:Take[]=[
   K(R.setup+1.4,'youngman','FS',-90,6,40,{move:'whip',lead:0.14,dur:0.4,push:1.05,pan:true,smooth:2}),
   K(R.setup+2.8,['youngman','shopper'],'MS',180,9,42,{move:'dolly',lead:0.2,dur:0.8,push:1.02}),
   K(R.setup+4.2,'youngman','FS',-90,7,38,{move:'arc',lead:0.18,dur:0.8,push:1.05,pan:true}),
-  K(9.7,'youngman','MS',-60,5,36,{move:'dolly',lead:0.16,dur:0.28,push:1.04})]},
+  K(9.7,'youngman','FS',-90,5,40,{move:'dolly',lead:0.16,dur:0.28,push:1.0})]},
  {name:'pressure',why:'Track around the passing shopper as the phone skids toward the curb.',keys:[
   K(R.pressure,'youngman','MS',0,6,60,{push:1.04,track:7}),
   K(R.pressure+1.4,'youngman','MCU',0,4,60,{move:'dolly',lead:0.18,dur:0.7,push:1.08}),
