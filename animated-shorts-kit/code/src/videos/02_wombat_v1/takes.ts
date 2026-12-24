@@ -6,27 +6,36 @@ export const TAKES:Take[]=[
  {name:'hook',why:'Follow the dropped phone, then rack the frame toward the woman walking away.',keys:[
   K(R.hook,'shopper','MS',-18,7,38,{push:1.05,track:5}),
   K(R.hook+1.5,'youngman','FS',-72,8,40,{move:'dolly',lead:0.16,dur:0.7,push:1.05,track:6}),
-  K(R.hook+3.0,['shopper','youngman'],'WS',-68,10,42,{move:'arc',lead:0.18,dur:0.8,push:1.02,pan:true})]},
+  K(R.hook+3.0,['shopper','youngman'],'WS',-68,10,42,{move:'arc',lead:0.18,dur:0.8,push:1.02,pan:true}),
+  K(R.hook+4.5,'youngman','MCU',-72,5,36,{move:'dolly',lead:0.16,dur:0.7,push:1.08})]},
  {name:'setup',why:'Push toward the young man as he notices the phone and breaks into a run.',keys:[
   K(R.setup,'youngman','MS',-90,5,40,{push:1.04,track:6}),
   K(R.setup+1.4,'youngman','FS',-90,6,40,{move:'whip',lead:0.14,dur:0.4,push:1.05,pan:true,smooth:2}),
-  K(R.setup+2.8,['youngman','shopper'],'MS',180,9,42,{move:'dolly',lead:0.2,dur:0.8,push:1.02})]},
+  K(R.setup+2.8,['youngman','shopper'],'MS',180,9,42,{move:'dolly',lead:0.2,dur:0.8,push:1.02}),
+  K(R.setup+4.2,'youngman','FS',-90,7,38,{move:'arc',lead:0.18,dur:0.8,push:1.05,pan:true})]},
  {name:'pressure',why:'Track around the passing shopper as the phone skids toward the curb.',keys:[
   K(R.pressure,'youngman','MS',0,6,60,{push:1.04,track:7}),
   K(R.pressure+1.4,'youngman','MCU',0,4,60,{move:'dolly',lead:0.18,dur:0.7,push:1.08}),
-  K(R.pressure+2.8,['youngman','shopper'],'WS',0,10,60,{move:'arc',lead:0.2,dur:0.9,push:1.02,pan:true})]},
+  K(R.pressure+2.8,['youngman','shopper'],'WS',0,10,60,{move:'arc',lead:0.2,dur:0.9,push:1.02,pan:true}),
+  K(R.pressure+4.2,'youngman','CU',12,4,48,{move:'whip',lead:0.14,dur:0.4,push:1.08,smooth:2})]},
  {name:'rescue',why:'Drop low with the reaching hand, then reveal the recovered phone in a moving two-shot.',keys:[
   K(R.rescue,'youngman','FS',0,5,38,{push:1.04,track:5}),
   K(R.rescue+1.3,'youngman','MCU',0,4,32,{move:'dolly',lead:0.16,dur:0.7,push:1.1}),
-  K(R.rescue+2.8,['youngman','shopper'],'MS',180,7,40,{move:'arc',lead:0.2,dur:0.9,push:1.04})]},
+  K(R.rescue+2.8,['youngman','shopper'],'MS',180,7,40,{move:'arc',lead:0.2,dur:0.9,push:1.04}),
+  K(R.rescue+4.2,'youngman','CU',0,3,34,{move:'dolly',lead:0.16,dur:0.7,push:1.08})]},
  {name:'reveal',why:'Pan from his raised hand to the woman realizing what she lost.',keys:[
   K(R.reveal,'youngman','MS',90,5,38,{push:1.05,track:5}),
   K(R.reveal+1.3,'shopper','MCU',-18,4,34,{move:'dolly',lead:0.16,dur:0.7,push:1.08}),
-  K(R.reveal+2.7,['youngman','shopper'],'MS',90,6,40,{move:'arc',lead:0.2,dur:0.9,push:1.05})]},
+  K(R.reveal+2.7,['youngman','shopper'],'MS',90,6,40,{move:'arc',lead:0.2,dur:0.9,push:1.05}),
+  K(R.reveal+4.1,'shopper','CU',-18,4,34,{move:'dolly',lead:0.16,dur:0.7,push:1.08})]},
  {name:'payoff',why:'Hold on the grateful exchange, then pull back as he walks away.',keys:[
   K(R.payoff,['youngman','shopper'],'MS',0,6,40,{push:1.04,track:6}),
   K(R.payoff+1.5,['youngman','shopper'],'MS',0,5,38,{move:'arc',lead:0.18,dur:1.0,push:1.06}),
-  K(R.payoff+3.0,'youngman','WS',-90,10,44,{move:'pullpush',lead:0.2,dur:0.9,push:0.96,pan:true})]}
+  K(R.payoff+3.0,'youngman','WS',-90,10,44,{move:'pullpush',lead:0.2,dur:0.9,push:0.96,pan:true}),
+  K(R.payoff+4.5,['youngman','shopper'],'MS',180,6,38,{move:'arc',lead:0.18,dur:0.8,push:1.04}),
+  K(R.payoff+6.0,'shopper','MCU',-18,4,34,{move:'dolly',lead:0.16,dur:0.7,push:1.08}),
+  K(R.payoff+7.5,'youngman','FS',-90,8,42,{move:'pullpush',lead:0.18,dur:0.8,push:0.98,pan:true}),
+  K(R.payoff+9.0,['youngman','shopper'],'WS',180,10,44,{move:'arc',lead:0.18,dur:0.8,push:1.02,pan:true})]}
 ];
 export const KICKS:Kick[]=[];
 export const WHIPS:Whip[]=[];
