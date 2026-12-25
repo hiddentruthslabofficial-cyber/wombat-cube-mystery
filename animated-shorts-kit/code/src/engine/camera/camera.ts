@@ -109,6 +109,20 @@ function sampleAt(sub: string[], size: Size, f: number, cam: THREE.Vector3): Sam
       for (const y of [0, 1.45]) for (const d of [-0.14, 0.14]) pts.push(V(c.p[0] + d, y, c.p[2]), V(c.p[0], y, c.p[2] + d));
       anchor.add(V(c.p[0], 1.0, c.p[2])); na++;
     } else if (k === 'cart') { const c = st.carts[+arg]; if (!c) continue; const b = cartBox(c); pts.push(...b); anchor.add(V(c.p[0], 0.55 * (c.sc ?? 1) * CART_K, c.p[2])); na++; }
+    else if (k === 'prop' && arg === 'phone') {
+      // Dynamic phone subject: track the staged phone while it is on the ground,
+      // then track the character's wrist after the shared rig takes possession.
+      let center: THREE.Vector3 | null = st.phones[0] ? V(...st.phones[0].p) : null;
+      if (!center) {
+        const i = st.people.findIndex((p) => p.heldProp === 'phone');
+        if (i >= 0) center = charPts(st.people[i], f, cam, vel[i]).handR.clone();
+      }
+      if (center) {
+        const h = [0.14, 0.22, 0.055];
+        for (const d of [[h[0], 0, 0], [-h[0], 0, 0], [0, h[1], 0], [0, -h[1], 0], [0, 0, h[2]], [0, 0, -h[2]]]) pts.push(center.clone().add(V(d[0], d[1], d[2])));
+        anchor.add(center); na++;
+      }
+    }
     else { const [p, h] = propBox(k, arg);
       for (const d of [[h[0], 0, 0], [-h[0], 0, 0], [0, h[1], 0], [0, -h[1], 0], [0, 0, h[2]], [0, 0, -h[2]]]) pts.push(V(p[0] + d[0], p[1] + d[1], p[2] + d[2]));
       anchor.add(V(...p)); na++; }
