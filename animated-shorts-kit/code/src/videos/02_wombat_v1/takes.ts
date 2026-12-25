@@ -20,11 +20,11 @@ export const TAKES:Take[]=[
   K(R.pressure+2.8,['youngman','shopper'],'WS',0,10,60,{move:'arc',lead:0.2,dur:0.9,push:1.02,pan:true}),
   K(R.pressure+4.2,'youngman','CU',12,4,48,{move:'whip',lead:0.14,dur:0.4,push:1.08,smooth:2}),
   K(R.pressure+5.1,'youngman','MS',-20,6,40,{move:'arc',lead:0.14,dur:0.65,push:1.04})]},
- {name:'rescue',why:'Drop low with the reaching hand, then reveal the recovered phone in a moving two-shot.',keys:[
-  K(R.rescue,'youngman','FS',0,5,38,{push:1.04,track:5}),
-  K(R.rescue+1.3,'youngman','MCU',0,4,32,{move:'dolly',lead:0.16,dur:0.7,push:1.1}),
-  K(R.rescue+2.8,['youngman','shopper'],'MS',180,7,40,{move:'arc',lead:0.2,dur:0.9,push:1.04}),
-  K(R.rescue+4.2,'youngman','CU',0,3,34,{move:'dolly',lead:0.16,dur:0.7,push:1.08}),
+ {name:'rescue',why:'Keep the pickup on the open sidewalk side; frame the reaching arms and recovered phone, then reveal both characters.',keys:[
+  K(R.rescue,'youngman','FS',-90,7,42,{push:1.0,track:5}),
+  K(R.rescue+1.3,'arms:youngman','MCU',-90,8,42,{move:'dolly',lead:0.16,dur:0.7,push:1.0}),
+  K(R.rescue+2.8,['youngman','shopper'],'MS',-90,9,44,{move:'arc',lead:0.2,dur:0.9,push:1.0}),
+  K(R.rescue+4.2,'arms:youngman','MCU',-90,8,42,{move:'dolly',lead:0.16,dur:0.7,push:1.0}),
 ]},
  {name:'reveal',why:'Pan from his raised hand to the woman realizing what she lost.',keys:[
   K(R.reveal,'youngman','MS',90,5,38,{push:1.05,track:5}),
