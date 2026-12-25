@@ -4,12 +4,13 @@
 // Limbs use an ink layer + fill layer per segment (all inks below all fills) so joints read as one continuous stroke.
 import React from 'react';
 import * as THREE from 'three';
+import {CART_K, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex} from './charparts';
+
 const heldPhoneBody = new THREE.MeshToonMaterial({color:'#202735'});
 const heldPhoneScreen = new THREE.MeshBasicMaterial({color:'#9fc7dc'});
 const heldPhoneGeo = new THREE.BoxGeometry(0.12,0.22,0.025);
 const heldPhoneScreenGeo = new THREE.PlaneGeometry(0.09,0.17);
 
-import {CART_K, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex} from './charparts';
 
 type V3 = [number, number, number];
 export type ActName = 'idle' | 'walk' | 'run' | 'stumble' | 'slide' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
