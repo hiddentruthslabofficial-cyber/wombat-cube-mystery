@@ -372,6 +372,44 @@ export function camAt(rt: number): Cam {
     }
   }
   }
+
+  // Final camera-position invariant shared by every take, including tripod pans.
+  // Ray clearance alone can miss a camera that starts inside a solid (for example
+  // after operator smoothing or a fixed-pan solve). Move it along the sightline
+  // toward its subject until it is just outside every blocking volume.
+  const stageNow = stage(oldF(rt));
+  const cameraInside = (point: THREE.Vector3) => {
+    for (const solid of SOLIDS) {
+      const [x0, x1, y0, y1, z0, z1] = solid;
+      if (new THREE.Box3(V(x0, y0, z0), V(x1, y1, z1)).containsPoint(point)) return true;
+    }
+    for (const car of stageNow.cars) {
+      const angle = car.ry ?? 0, c = Math.cos(angle), sn = Math.sin(angle);
+      const dx = point.x - car.p[0], dz = point.z - car.p[2];
+      const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+      if (Math.abs(lx) < 2.1 && Math.abs(point.y - 0.83) < 0.83 && Math.abs(lz) < 0.9) return true;
+    }
+    for (const meter of stageNow.meters) {
+      if (Math.abs(point.x - meter.p[0]) < 0.14 && point.y > 0 && point.y < 1.45 && Math.abs(point.z - meter.p[2]) < 0.14) return true;
+    }
+    return false;
+  };
+  if (cameraInside(p) && !cameraInside(anchor)) {
+    const oldDistance = p.distanceTo(anchor);
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 22; i++) {
+      const mid = (lo + hi) / 2;
+      if (cameraInside(p.clone().lerp(anchor, mid))) lo = mid;
+      else hi = mid;
+    }
+    p.lerp(anchor, Math.min(1, hi + 0.003));
+    const newDistance = p.distanceTo(anchor);
+    if (oldDistance > 0.001) {
+      const baseFov = fovS / ws;
+      fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * newDistance / oldDistance) / D2R * ws;
+    }
+    fwd.copy(anchor).sub(p).normalize();
+  }
   const F = {fov: fovS / ws, anchor};
   const l = p.clone().addScaledVector(fwd, 10);
   const roll = ((s.roll ?? 0) + ((s.roll1 ?? s.roll ?? 0) - (s.roll ?? 0)) * easeF(s.ease, moving ? 0 : 1)) * D2R;
