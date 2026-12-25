@@ -15,15 +15,18 @@ export function stage(f:number):Stage {
  const phone=(x:number,z:number,tilt=0,y=0.06)=>phones.push({p:[x,y,z],ry:0.12,tilt});
  switch(s.name){
   case 'hook':
-   P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral'],[72,'idle','worried']]),gaze:[2,1,8]});
+   // The woman keeps walking after the drop; do not leave her frozen during the loss beat.
+   P.push({who:'shopper',p:[mix(2.2,2.8,t),0,mix(7.1,7.5,t)],...seq(lf,[[0,'walk','neutral'],[72,'walk','worried']]),gaze:[2,1,8]});
    P.push({who:'youngman',p:[mix(-1.35,-0.75,t),0,8.2],view:'side',pace:0.78,...seq(lf,[[0,'walk','neutral'],[48,'lookSide','worried']]),gaze:[2,1,7]});
    phone(1.4,7.3,0.34); break;
   case 'setup':
-   P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral'],[60,'idle','neutral']]),gaze:[2,1,8]});
+   // Continue the same screen-space departure established in the hook.
+   P.push({who:'shopper',p:[mix(2.8,3.6,t),0,mix(7.5,8.0,t)],...seq(lf,[[0,'walk','neutral'],[60,'walk','neutral']]),gaze:[2,1,8]});
    P.push({who:'youngman',p:[mix(-0.75,-0.5,t),0,mix(8.2,7.8,t)],view:'side',pace:0.82,...seq(lf,[[0,'walk','worried']]),gaze:[2,1,7]});
    phone(mix(1.4,0.1,t),7.3,0.34); break;
   case 'pressure':
-   P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral']]),gaze:[2,1,8]});
+   // She is now visibly several steps ahead while the young man reaches the phone.
+   P.push({who:'shopper',p:[mix(3.6,4.0,t),0,mix(8.0,8.3,t)],...seq(lf,[[0,'walk','neutral'],[105,'walk','neutral']]),gaze:[2,1,8]});
    P.push({who:'youngman',p:[mix(-0.5,-0.55,t),0,7.8],view:'side',pace:0.78,...seq(lf,[[0,'lookSide','worried'],[105,'reach','worried']]),gaze:[1,1,7.2]});
    phone(mix(0.1,-0.8,t),7.3,0.52); break;
   case 'rescue':
@@ -34,7 +37,8 @@ export function stage(f:number):Stage {
      phone(mix(-0.8,0.1,lift),7.3,mix(0.52,0.12,lift),mix(0.06,1.42,lift)); }
    break;
   case 'reveal':
-   P.push({who:'shopper',p:[mix(2.2,1.1,t),0,7.1],...seq(lf,[[0,'lookSide','worried'],[68,'cheer','happy']]),gaze:[0.4,1,7.4]});
+   // On hearing the call, she turns and returns toward the young man.
+   P.push({who:'shopper',p:[mix(4.0,1.1,t),0,mix(8.3,7.1,t)],...seq(lf,[[0,'lookSide','worried'],[68,'cheer','happy']]),gaze:[0.4,1,7.4]});
    P.push({who:'youngman',p:[0.1,0,7.8],...seq(lf,[[0,'wave','happy'],[70,'present','happy']]),gaze:[1,1,7.2]});
    phone(0.1,7.3,0.12,1.42); break;
   case 'payoff':
