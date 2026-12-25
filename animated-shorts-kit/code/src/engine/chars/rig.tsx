@@ -4,13 +4,18 @@
 // Limbs use an ink layer + fill layer per segment (all inks below all fills) so joints read as one continuous stroke.
 import React from 'react';
 import * as THREE from 'three';
+const heldPhoneBody = new THREE.MeshToonMaterial({color:'#202735'});
+const heldPhoneScreen = new THREE.MeshBasicMaterial({color:'#9fc7dc'});
+const heldPhoneGeo = new THREE.BoxGeometry(0.12,0.22,0.025);
+const heldPhoneScreenGeo = new THREE.PlaneGeometry(0.09,0.17);
+
 import {CART_K, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex} from './charparts';
 
 type V3 = [number, number, number];
 export type ActName = 'idle' | 'walk' | 'run' | 'stumble' | 'slide' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
   | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'reach' | 'wave';
 export type PersonP = {
-  who: Who; p: V3; act?: ActName; expr?: Expr;
+  who: Who; p: V3; act?: ActName; expr?: Expr; heldProp?: 'phone';
   from?: {act: ActName; expr?: Expr}; k?: number;     // cross-fade from a previous action (k: 0 = from, 1 = act)
   lf?: number;                                         // frames since `act` started (pop-in gestures)
   talk?: boolean; view?: View | 'auto'; dir?: 1 | -1; look?: number; turn?: number; pace?: number; seed?: number;
@@ -411,7 +416,7 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
         <group position={[0, -SK.S, 0]} rotation={[0, 0, -s * (l[0] + l[1]) + s * l[2]]}><IF t={foot} far={far} z={0.0002} /></group>
       </group>
     </group>);
-  const arm = (a: Arm, s: number, x: number, z: number, far: boolean, st: number, hand: HandK, basket: boolean) => {
+  const arm = (a: Arm, s: number, x: number, z: number, far: boolean, st: number, hand: HandK, basket: boolean, heldPhone = false) => {
     const ht = handTex(hand, big, FACE), comp = -(torsoRot + s * (a[0] + a[1] + a[2]));
     return (
       <group position={[x, SK.SY * p.tsy + p.sh, z]} rotation={[0, 0, s * a[0]]}>
@@ -421,6 +426,10 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
           <group position={[0, -SK.FA * st, 0]} rotation={[0, 0, s * a[2]]}>
             <IF t={ht} far={far} z={0.0004} />
             {basket && <group rotation={[0, 0, comp + p.swing]}><Part p={basketTex()} z={-0.0012} far={far} /></group>}
+            {heldPhone && <group position={[0.025, -0.075, 0.018]} rotation={[0, 0, -0.18]}>
+              <mesh geometry={heldPhoneGeo} material={heldPhoneBody} castShadow />
+              <mesh geometry={heldPhoneScreenGeo} material={heldPhoneScreen} position={[0, 0, 0.014]} />
+            </group>}
           </group>
         </group>
       </group>);
@@ -438,8 +447,8 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
           {leg(p.lR, 1, hipx[1], Z.lR, false)}
           <group position={[p.x, 0, 0]} rotation={[0, 0, torsoRot]}>
             <Part p={bodyTex(c.who, view)} z={Z.body} sy={p.tsy} />
-            {arm(p.aL, sg, shx[0], Z.aL, side, p.stL, p.hL, false)}
-            {arm(p.aR, 1, shx[1], Z.aR, false, p.stR, p.hR, !!c.basket)}
+            {arm(p.aL, sg, shx[0], Z.aL, side, p.stL, p.hL, false, false)}
+            {arm(p.aR, 1, shx[1], Z.aR, false, p.stR, p.hR, !!c.basket, c.heldProp === 'phone')}
             <group position={[0, SK.NECK * p.tsy + p.sh * 0.6 + p.hy, Z.head]} rotation={[0, 0, p.hd]}>
               <group position={[0, SK.HC * hk, 0]}>
                 <Part p={headTex(c.who, view)} />
