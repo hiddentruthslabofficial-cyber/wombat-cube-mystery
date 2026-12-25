@@ -276,6 +276,10 @@ export function camAt(rt: number): Cam {
   for (let q = -n; q <= n; q++) { const t = cl(rt + q / 30, tk.t0, tk.t1 - 1 / 30), w = n + 1 - Math.abs(q), z = solvedAt(t);
     p.addScaledVector(z.p, w); fwd.addScaledVector(z.fwd, w); fovS += z.fov * w; anchor.addScaledVector(z.anchor, w); ws += w; }
   p.multiplyScalar(1 / ws); fwd.normalize(); anchor.multiplyScalar(1 / ws);
+  // A tripod pan has an intentional optical-axis offset from the subject anchor.
+  // Do not translate/re-aim it using the subject-to-camera ray: that ray is not
+  // the camera's optical axis and creates severe parallax/cropping in pan keys.
+  if (!s.pan) {
   // Shared camera clearance: keep the sightline to the subject clear of staged vehicles.
   // Apply after operator smoothing so every story using this engine benefits.
   // Vehicle bounds match the dimensions used by sampleAt above.
@@ -342,6 +346,7 @@ export function camAt(rt: number): Cam {
       fwd.copy(anchor).sub(p).normalize();
       fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * clearanceRatio) / D2R * ws;
     }
+  }
   }
   const F = {fov: fovS / ws, anchor};
   const l = p.clone().addScaledVector(fwd, 10);
