@@ -36,7 +36,7 @@ export const TAKES:Take[]=[
   K(R.reveal,'youngman','MS',90,5,38,{push:1.05,track:5}),
   K(R.reveal+1.0,'shopper','MCU',-18,4,34,{move:'dolly',lead:0.12,dur:0.62,push:1.08}),
   K(R.reveal+2.0,['youngman','shopper'],'MS',90,6,40,{move:'arc',lead:0.14,dur:0.68,push:1.05}),
-  K(R.reveal+3.0,'prop:phone','CU',0,48,34,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
+  K(R.reveal+3.0,'arms:youngman','MCU',-18,8,38,{move:'dolly',lead:0.12,dur:0.62,push:1.0,track:4}),
   K(R.reveal+4.0,'shopper','MCU',-18,4,36,{move:'dolly',lead:0.12,dur:0.62,push:1.04}),
   K(R.reveal+5.0,['youngman','shopper'],'MS',72,7,40,{move:'arc',lead:0.12,dur:0.62,push:1.03})]},
  {name:'payoff',why:'Keep the grateful exchange visually alive, then pull back to a clean closing composition.',keys:[
