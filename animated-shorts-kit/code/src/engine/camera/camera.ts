@@ -75,8 +75,11 @@ export function charPts(c: PersonP, f: number, cam: THREE.Vector3, vel?: THREE.V
 // ---------------- subjects ----------------
 // 'goldman' etc = character (first of that look in the staging); 'cart:N' = N-th cart; 'hand:who' = right hand (+basket);
 // 'arms:who' = head + both hands; 'prop:name' = named set prop; 'pos:x,y,z,r' = literal point.
-export const propBox = (k: string, arg: string): [V3, V3] => { const [p, r] = k === 'prop' ? PROPS[arg] : [arg.split(',').slice(0, 3).map(Number) as V3, +arg.split(',')[3]];
-  return [p, typeof r === 'number' ? [r, r, r] : r]; };
+export const propBox = (k: string, arg: string): [V3, V3] => {
+  if (k === 'prop' && !PROPS[arg]) throw new Error(`Unknown static camera prop: ${arg}. Dynamic props must be sampled from stage().`);
+  const [p, r] = k === 'prop' ? PROPS[arg] : [arg.split(',').slice(0, 3).map(Number) as V3, +arg.split(',')[3]];
+  return [p, typeof r === 'number' ? [r, r, r] : r];
+};
 type Sample = {pts: THREE.Vector3[]; anchor: THREE.Vector3; head?: CharPts; nChar: number};
 const cartBox = (c: {p: V3; ry?: number; sc?: number}) => { const r = c.ry ?? 0, o: THREE.Vector3[] = [], k = (c.sc ?? 1) * CART_K;
   for (const x of [-0.33 * k, 0.33 * k]) for (const z of [-0.24 * k, 0.24 * k]) for (const y of [0, 1.05 * k]) o.push(V(c.p[0] + x * Math.cos(r) + z * Math.sin(r), y, c.p[2] - x * Math.sin(r) + z * Math.cos(r)));
