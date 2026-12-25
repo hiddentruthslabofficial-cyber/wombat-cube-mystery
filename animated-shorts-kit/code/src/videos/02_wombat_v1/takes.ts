@@ -28,7 +28,7 @@ export const TAKES:Take[]=[
   K(R.rescue,'youngman','FS',-90,7,42,{push:1.0,track:5}),
   K(R.rescue+1.0,'arms:youngman','MCU',-90,8,42,{move:'dolly',lead:0.12,dur:0.62,push:1.0}),
   K(R.rescue+2.0,'prop:phone','CU',-82,48,34,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
-  K(R.rescue+3.0,['youngman','shopper'],'MS',-90,9,44,{move:'arc',lead:0.14,dur:0.68,push:1.0}),
+  K(R.rescue+3.0,['youngman','shopper'],'MS',0,9,44,{move:'arc',lead:0.14,dur:0.68,push:1.0}),
   K(R.rescue+4.0,'arms:youngman','MCU',-105,8,42,{move:'dolly',lead:0.12,dur:0.62,push:1.0}),
   K(R.rescue+5.0,'youngman','CU',-90,5,36,{move:'arc',lead:0.12,dur:0.62,push:1.04}),
   K(R.rescue+6.0,['youngman','shopper'],'MS',-72,8,42,{move:'arc',lead:0.12,dur:0.62,push:1.02})]},
@@ -36,7 +36,7 @@ export const TAKES:Take[]=[
   K(R.reveal,'youngman','MS',90,5,38,{push:1.05,track:5}),
   K(R.reveal+1.0,'shopper','MCU',-18,4,34,{move:'dolly',lead:0.12,dur:0.62,push:1.08}),
   K(R.reveal+2.0,['youngman','shopper'],'MS',90,6,40,{move:'arc',lead:0.14,dur:0.68,push:1.05}),
-  K(R.reveal+3.0,'prop:phone','CU',75,48,34,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
+  K(R.reveal+3.0,'prop:phone','CU',0,48,34,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
   K(R.reveal+4.0,'shopper','MCU',-18,4,36,{move:'dolly',lead:0.12,dur:0.62,push:1.04}),
   K(R.reveal+5.0,['youngman','shopper'],'MS',72,7,40,{move:'arc',lead:0.12,dur:0.62,push:1.03})]},
  {name:'payoff',why:'Keep the grateful exchange visually alive, then pull back to a clean closing composition.',keys:[
@@ -44,6 +44,11 @@ export const TAKES:Take[]=[
   K(R.payoff+1.0,'shopper','MCU',-25,5,36,{move:'dolly',lead:0.12,dur:0.62,push:1.06}),
   K(R.payoff+2.0,'youngman','MCU',-55,6,38,{move:'arc',lead:0.12,dur:0.62,push:1.04}),
   K(R.payoff+3.0,['youngman','shopper'],'WS',25,9,42,{move:'pullpush',lead:0.12,dur:0.7,push:0.98,pan:true}),
+  K(R.payoff+4.0,'shopper','MCU',-18,4,36,{move:'dolly',lead:0.12,dur:0.62,push:1.04}),
+  K(R.payoff+5.0,'youngman','MCU',-55,6,38,{move:'arc',lead:0.12,dur:0.62,push:1.04}),
+  K(R.payoff+6.0,['youngman','shopper'],'MS',0,7,40,{move:'arc',lead:0.12,dur:0.62,push:1.02}),
+  K(R.payoff+7.0,'shopper','CU',-18,4,36,{move:'dolly',lead:0.12,dur:0.62,push:1.05}),
+  K(R.payoff+8.0,['youngman','shopper'],'WS',25,9,42,{move:'pullpush',lead:0.12,dur:0.7,push:0.98,pan:true}),
   K(E-1.0,['youngman','shopper'],'MS',35,7,40,{move:'arc',lead:0.12,dur:0.62,push:1.03})]}
 ];
 export const KICKS:Kick[]=[];
