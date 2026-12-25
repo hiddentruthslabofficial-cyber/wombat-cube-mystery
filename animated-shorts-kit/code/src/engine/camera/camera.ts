@@ -276,10 +276,34 @@ export function camAt(rt: number): Cam {
   for (let q = -n; q <= n; q++) { const t = cl(rt + q / 30, tk.t0, tk.t1 - 1 / 30), w = n + 1 - Math.abs(q), z = solvedAt(t);
     p.addScaledVector(z.p, w); fwd.addScaledVector(z.fwd, w); fovS += z.fov * w; anchor.addScaledVector(z.anchor, w); ws += w; }
   p.multiplyScalar(1 / ws); fwd.normalize(); anchor.multiplyScalar(1 / ws);
-  // A tripod pan has an intentional optical-axis offset from the subject anchor.
-  // Do not translate/re-aim it using the subject-to-camera ray: that ray is not
-  // the camera's optical axis and creates severe parallax/cropping in pan keys.
-  if (!s.pan) {
+  // A tripod pan keeps its optical axis, but its fixed camera position must
+  // still remain outside solid set geometry. If the solved tripod point lands
+  // inside a facade, slide the camera toward the subject just before the first
+  // solid boundary. Translate along the sight ray without changing its aim;
+  // compensate FOV for the shorter distance so framing scale stays stable.
+  if (s.pan) {
+    const sight = p.clone().sub(anchor);
+    const distance = sight.length();
+    if (distance > 0.001) {
+      const direction = sight.clone().normalize();
+      let limit = distance;
+      for (const solid of SOLIDS) {
+        const [x0, x1, y0, y1, z0, z1] = solid;
+        const box = new THREE.Box3(V(x0, y0, z0), V(x1, y1, z1));
+        if (!box.containsPoint(p) || box.containsPoint(anchor)) continue;
+        const hit = new THREE.Ray(anchor.clone(), direction).intersectBox(box, new THREE.Vector3());
+        if (!hit) continue;
+        const d = hit.distanceTo(anchor);
+        if (d > 0.08 && d < limit) limit = Math.max(0.3, d - 0.24);
+      }
+      if (limit < distance) {
+        const baseFov = fovS / ws;
+        p.copy(anchor).addScaledVector(direction, limit);
+        const ratio = limit / distance;
+        fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * ratio) / D2R * ws;
+      }
+    }
+  } else {
   // Shared camera clearance: keep the sightline to the subject clear of staged vehicles.
   // Apply after operator smoothing so every story using this engine benefits.
   // Vehicle bounds match the dimensions used by sampleAt above.
