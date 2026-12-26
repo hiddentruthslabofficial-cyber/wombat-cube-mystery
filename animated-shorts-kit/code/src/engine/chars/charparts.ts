@@ -1,8 +1,10 @@
-// Cut-out character parts (Ricks-Clips / flat-cartoon look): every body part is painted ONCE into its own Canvas2D
+// Reusable character parts. Stickman mode uses a clean white head and line-built torso: every body part is painted ONCE into its own Canvas2D
 // texture (cached by key) and mounted on an alpha-tested plane by rig.tsx. Units are metres; canvas drawings use a
 // y-DOWN frame whose origin is the part's pivot (anchor).
 import * as THREE from 'three';
-export const INK = '#241726';
+export const INK = '#17151b';
+/** Global character-style switch: keep every story on the same clean stickman base rig. */
+export const STICKMAN_MODE = true;
 
 // ---------- skeleton (metres, adult, before Look.scale) ----------
 export const SK = {
@@ -11,7 +13,7 @@ export const SK = {
   NECK: 0.49, HC: 0.205,                // neck pivot above hips, head centre above neck
   SX: 0.135, SY: 0.375,                 // shoulder (front view) relative to hips (arms hug the narrower body)
   UA: 0.215, FA: 0.2,                   // upper arm, forearm (hands hang at the hip line, not the knees)
-  RX: 0.258, RY: 0.252,                 // FACES: head radii - white ball, h:w ~0.96 after SHAPES (RC 0.9-1.05)
+  RX: 0.205, RY: 0.205,                 // FACES: head radii - white ball, h:w ~0.96 after SHAPES (RC 0.9-1.05)
   TOP: 0.56, BOT: 0.075,                // body top above hips / bottom below hips
 };
 /** FACES: leg length removed vs the old rig (m) - in-car seats and props that sat on the old hip height move up/down by this */
@@ -357,6 +359,12 @@ export function bodyTex(who: Who, view: View): PartTex {
   const L = LOOKS[who], {wt, wb} = bodyDims(L, view), top = -SK.TOP, bot = SK.BOT, W = Math.max(wt, wb) * 1.3 + 0.1;
   const pts = sackPts(top, bot, sackFor(who, view));
   return mk(`body:${who}:${view}`, W, SK.TOP + SK.BOT + 0.1, W / 2, SK.TOP + 0.04, 900, (g) => {
+    if (STICKMAN_MODE) {
+      // A single continuous torso stroke replaces the outfit-shaped cartoon body.
+      g.beginPath(); g.moveTo(0, top + 0.015); g.lineTo(0, bot - 0.005);
+      g.lineCap = 'round'; g.lineWidth = 0.045; g.strokeStyle = INK; g.stroke();
+      return;
+    }
     const P = () => poly(g, pts);
     inkUnder(g, P);
     const side = view === 'side', back = view === 'back', fx = side ? 1 : 0; // fx: details shift to the front edge in side view
@@ -539,23 +547,25 @@ export function headTex(who: Who, view: View): PartTex {
   const L = LOOKS[who], k = L.headK ?? 1, rx = SK.RX * k, ry = SK.RY * k;
   return mk(`head:${who}:${view}`, rx * 2.8, ry * 3.0, rx * 1.4, ry * 1.6, 1150, (g) => {
     // hair behind the head (bun, bob volume)
-    if (L.hairStyle === 'bun') { const bx = view === 'side' ? -rx * 0.75 : 0, by = view === 'side' ? -ry * 0.75 : -ry * 1.02; g.beginPath(); g.arc(bx, by, 0.075 * k, 0, 7); fillInk(g, L.hair);
+    if (!STICKMAN_MODE && L.hairStyle === 'bun') { const bx = view === 'side' ? -rx * 0.75 : 0, by = view === 'side' ? -ry * 0.75 : -ry * 1.02; g.beginPath(); g.arc(bx, by, 0.075 * k, 0, 7); fillInk(g, L.hair);
       g.beginPath(); g.arc(bx, by, 0.045 * k, 0.5, 2.6); g.lineWidth = 0.005; g.strokeStyle = 'rgba(36,23,38,.5)'; g.stroke(); }
     const hp = headPts(who, view, rx, ry), P = () => poly(g, hp);
     inkUnder(g, P);
     g.beginPath(); P(); g.fillStyle = FACE; g.fill();   // FACES: near-white ball for everybody
     celBand(g, P, 0.03, -0.035, '#ebe7ee');               // FACES: barely-there cel band (RC faces stay white)
     g.beginPath(); P(); inkS(g);
-    if (view === 'front') hairFront(g, L, rx, ry);
-    else hairSideBack(g, L, rx, ry, view);
-    if (view === 'side') { g.beginPath(); ell(g, -rx * 0.18, ry * 0.12, 0.03 * k, 0.042 * k); fillInk(g, L.skin, 0.009); g.beginPath(); g.arc(-rx * 0.18, ry * 0.12, 0.016 * k, -1.2, 1.2); g.lineWidth = 0.005; g.stroke(); }
-    if (view === 'back' && L.hairStyle !== 'bob' && L.hairStyle !== 'wave') for (const sx of [-1, 1]) { g.beginPath(); ell(g, sx * rx * 1.0, ry * 0.12, 0.028 * k, 0.04 * k); fillInk(g, FACE, 0.009); }   // FACES: ears = "back of the head" cue
-    if (view === 'back') { g.beginPath(); g.moveTo(-0.05, ry * 0.86); g.quadraticCurveTo(0, ry * 0.68, 0.05, ry * 0.75); g.lineWidth = 0.005; g.strokeStyle = 'rgba(36,23,38,.4)'; g.stroke(); }
+    if (!STICKMAN_MODE) {
+      if (view === 'front') hairFront(g, L, rx, ry);
+      else hairSideBack(g, L, rx, ry, view);
+    }
+    if (!STICKMAN_MODE && view === 'side') { g.beginPath(); ell(g, -rx * 0.18, ry * 0.12, 0.03 * k, 0.042 * k); fillInk(g, L.skin, 0.009); g.beginPath(); g.arc(-rx * 0.18, ry * 0.12, 0.016 * k, -1.2, 1.2); g.lineWidth = 0.005; g.stroke(); }
+    if (!STICKMAN_MODE && view === 'back' && L.hairStyle !== 'bob' && L.hairStyle !== 'wave') for (const sx of [-1, 1]) { g.beginPath(); ell(g, sx * rx * 1.0, ry * 0.12, 0.028 * k, 0.04 * k); fillInk(g, FACE, 0.009); }   // FACES: ears = "back of the head" cue
+    if (!STICKMAN_MODE && view === 'back') { g.beginPath(); g.moveTo(-0.05, ry * 0.86); g.quadraticCurveTo(0, ry * 0.68, 0.05, ry * 0.75); g.lineWidth = 0.005; g.strokeStyle = 'rgba(36,23,38,.4)'; g.stroke(); }
   });
 }
 /** hats: anchor = head centre (same frame as the head texture) */
 export function hatTex(who: Who, view: View): PartTex | null {
-  const L = LOOKS[who]; if (!L.hat) return null;
+  const L = LOOKS[who]; if (STICKMAN_MODE || !L.hat) return null;
   const k = L.headK ?? 1, rx = SK.RX * k, ry = SK.RY * k, col = L.hatCol!, band = L.hatBand ?? INK, by0 = -ry * 0.58;
   const sd = view === 'side' ? 1 : 0;
   // SHAPE: hats sit askew (front: per-character tilt; side: brim snapped down at the front), brims are lenses with pointed,
