@@ -40,8 +40,10 @@ export function stage(f:number):Stage {
    P.push({who:'youngman',p:[0.1,0,7.8],heldProp:'phone',...seq(lf,[[0,'wave','happy'],[70,'present','happy']]),gaze:[1,1,7.2]});
    break;
   case 'payoff':
-   P.push({who:'shopper',p:[1.1,0,7.1],...seq(lf,[[0,'cheer','happy'],[78,'idle','happy']]),gaze:[0.2,1,7.4]});
-   P.push({who:'youngman',p:[0.1,0,7.8],heldProp:'phone',...seq(lf,[[0,'present','happy'],[65,'wave','happy']]),gaze:[1,1,7.2]});
+   { const handedOff=lf>=36;
+   P.push({who:'shopper',p:[1.1,0,7.1],heldProp:handedOff?'phone':undefined,...seq(lf,[[0,'cheer','happy'],[78,'idle','happy']]),gaze:[0.2,1,7.4]});
+   P.push({who:'youngman',p:[0.1,0,7.8],heldProp:handedOff?undefined:'phone',...seq(lf,[[0,'present','happy'],[65,'wave','happy']]),gaze:[1,1,7.2]});
+   }
    break;
   default:
    P.push({who:'youngman',p:[0,0,7.5],act:'idle',expr:'neutral'});
