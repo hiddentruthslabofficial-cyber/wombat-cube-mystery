@@ -20,7 +20,7 @@ export function stage(f:number):Stage {
    phone(1.4,7.3,0.34); break;
   case 'setup':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral'],[60,'idle','neutral']]),gaze:[2,1,8]});
-   P.push({who:'youngman',p:[mix(-0.75,-0.5,t),0,mix(8.2,7.8,t)],view:'side',pace:0.82,...seq(lf,[[0,'walk','worried']]),gaze:[2,1,7]});
+   P.push({who:'youngman',p:[mix(-0.75,-0.5,t),0,mix(10.6,7.8,t)],view:'side',pace:0.82,...seq(lf,[[0,'walk','worried']]),gaze:[2,1,7]});
    phone(mix(1.4,0.1,t),7.3,0.34); break;
   case 'pressure':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral']]),gaze:[2,1,8]});
