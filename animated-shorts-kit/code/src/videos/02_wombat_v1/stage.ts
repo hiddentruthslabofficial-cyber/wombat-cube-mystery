@@ -27,11 +27,12 @@ export function stage(f:number):Stage {
    P.push({who:'youngman',p:[mix(-0.5,-0.55,t),0,7.8],view:'side',pace:0.78,...seq(lf,[[0,'lookSide','worried'],[105,'reach','worried']]),gaze:[1,1,7.2]});
    phone(mix(0.1,-0.8,t),7.3,0.52); break;
   case 'rescue':
-   { const lift=clamp((lf-30)/48), held=lf>=78;
+   { const lift=clamp((lf-30)/48), held=lf>=78, manX=mix(-0.55,0.1,t);
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral']]),gaze:[2,1,8]});
-   P.push({who:'youngman',p:[mix(-0.55,0.1,t),0,7.8],view:'side',heldProp:held?'phone':undefined,...seq(lf,[[0,'reach','worried'],[72,'present','happy']]),gaze:[1,1,7.2]});
-   // Keep the phone as a world prop until the hand reaches it; then parent it to the right wrist.
-   if(!held) phone(mix(-0.8,0.1,lift),7.5,mix(0.52,0.12,lift),mix(0.06,1.42,lift));
+   P.push({who:'youngman',p:[manX,0,7.8],view:'side',heldProp:held?'phone':undefined,...seq(lf,[[0,'reach','worried'],[72,'present','happy']]),gaze:[1,1,7.2]});
+   // Keep the loose phone's horizontal path tied to the rescuer's reaching hand.
+   // This prevents the prop drifting away from the wrist before it becomes hand-attached.
+   if(!held) phone(manX+mix(-0.12,0.28,lift),7.5,mix(0.52,0.12,lift),mix(0.06,1.42,lift));
    }
    break;
   case 'reveal':
