@@ -388,7 +388,7 @@ const ZT: Record<View, {lL: number; lR: number; body: number; aL: number; aR: nu
 };
 
 export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel?: THREE.Vector3 | null}> = ({c, f, cam, vel}) => {
-  const L = LOOKS[c.who], S = L.scale ?? 1, hk = L.headK ?? 1, big = !!L.bigArms;
+  const L = LOOKS[c.who], S = L.scale ?? 1, hk = (L.headK ?? 1) * 0.72, big = !!L.bigArms;
   const yaw = Math.atan2(cam.x - c.p[0], cam.z - c.p[2]);
   // ---- view from motion relative to the camera: across = side view (facing the way it moves), toward = front, away = back
   let view: View = c.view && c.view !== 'auto' ? c.view : 'front', dir = c.dir ?? 1;
