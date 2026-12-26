@@ -41,8 +41,16 @@ export function autoGaze(P: PersonP[], Mt: MeterP[]) {
 export type Stage = ReturnType<typeof stage>;
 /** per-person velocity (m/frame) from the neighbouring frame of the same shot -> walk direction / view choice */
 export function velocities(f: number, st: Stage) {
-  const name = shotAt(f).name, nf = shotAt(f + 1).name === name && f + 1 < TOTAL ? f + 1 : f - 1, o = stage(nf), sgn = nf > f ? 1 : -1;
-  return st.people.map((p, i) => { const q = o.people[i]; if (!q || q.who !== p.who) return null;
+  // Never infer motion across a cut or from an unrelated actor when the
+  // story changes the order of its people array. At a shot end use the
+  // previous frame, but only if it belongs to this same shot.
+  const name = shotAt(f).name;
+  const next = f + 1 < TOTAL && shotAt(f + 1).name === name;
+  const prev = f > 0 && shotAt(f - 1).name === name;
+  if (!next && !prev) return st.people.map(() => null);
+  const nf = next ? f + 1 : f - 1, o = stage(nf), sgn = next ? 1 : -1;
+  const byWho = new Map(o.people.map(p => [p.who, p]));
+  return st.people.map(p => { const q = byWho.get(p.who); if (!q) return null;
     const v = new THREE.Vector3((q.p[0] - p.p[0]) * sgn, 0, (q.p[2] - p.p[2]) * sgn); return v.length() > 1 ? new THREE.Vector3() : v; });
 }
 export {stage};

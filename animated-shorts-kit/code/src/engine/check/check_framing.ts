@@ -104,6 +104,21 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
         const b = cartBoxOf(ct); for (const x of [b[0], b[1]]) for (const y of [b[2], b[3]]) for (const z of [b[4], b[5]]) grow(P(new THREE.Vector3(x, y, z)));
         const ctr = new THREE.Vector3(ct.p[0], 0.6, ct.p[2]); const pn = P(ctr); if (!isIn(pn)) add('CROP', `cart ${j} centre out`);
         for (const sb of SET) if (segHits(c.p, ctr, sb, 0.3)) { add('OCCL', `cart ${j} behind ${sb[6]}`); break; }
+      } else if (k === 'prop' && arg === 'phone') {
+        // Phone exists either as a staged world prop or as the character rig's held prop.
+        let ctr: THREE.Vector3 | undefined;
+        if (st.phones?.[0]) ctr = new THREE.Vector3(...st.phones[0].p);
+        else {
+          const holder = st.people.findIndex((p) => p.heldProp === 'phone');
+          if (holder >= 0) ctr = charPts(st.people[holder], f, c.p, vel[holder]).handR.clone();
+        }
+        if (!ctr) add('MISS', 'phone prop missing from staging and hands');
+        else {
+          const h = [0.14, 0.22, 0.055], pn = P(ctr); grow(pn);
+          if (!isIn(pn, 0.05)) add('CROP', 'prop:phone centre out');
+          for (const d of [[h[0], 0, 0], [-h[0], 0, 0], [0, h[1], 0], [0, -h[1], 0]]) grow(P(ctr.clone().add(new THREE.Vector3(d[0], d[1], d[2]))));
+          for (const sb of [...SET, ...CARS.filter((b) => !inside(ctr!, b, 0.3))]) if (segHits(c.p, ctr, sb, 0.3)) { add('OCCL', `prop:phone behind ${sb[6]}`); break; }
+        }
       } else {
         const [pp, h] = propBox(k, arg);
         const ctr = new THREE.Vector3(...pp), pn = P(ctr); if (!isIn(pn, 0.05)) add('CROP', `${sub} centre out`);

@@ -62,6 +62,50 @@ if (WORDS.length >= 40) {
   }
 }
 
+// Captions must cover each timed word exactly once, in order.
+// Reject missing, overlapping and out-of-range caption spans.
+import {CAPS, VOICE_END, WARP} from '@story/timeline';
+let nextCaptionWord = 0;
+for (const [first, last] of CAPS) {
+  if (!Number.isInteger(first) || !Number.isInteger(last) ||
+      first !== nextCaptionWord || last < first || last >= WORDS.length) {
+    productionIssues.push('caption ranges are invalid or do not cover words in order');
+    break;
+  }
+  nextCaptionWord = last + 1;
+}
+if (nextCaptionWord !== WORDS.length) productionIssues.push('captions do not cover all narration words');
+if (!Number.isFinite(VOICE_END) || Math.abs(VOICE_END - END_REAL) > 1 / 30) {
+  productionIssues.push('voice end does not match the production timeline');
+}
+if (WARP.length < 2 || WARP.some(([a,b], i) =>
+    !Number.isFinite(a) || !Number.isFinite(b) ||
+    (i > 0 && (a <= WARP[i-1][0] || b <= WARP[i-1][1])))) {
+  productionIssues.push('invalid or non-monotonic narration warp');
+}
+
+// Enforce an editorial beat at least every 2 seconds, including the tail.
+// Camera moves and cuts are both authored keys; this checks cadence, not visual quality.
+import {TAKES} from '@story/takes';
+const editTimes: number[] = [];
+for (const take of TAKES) {
+  for (const key of take.keys) {
+    if (!Number.isFinite(key.at) || key.at < 0 || key.at >= END_REAL) {
+      productionIssues.push(`invalid camera key in ${take.name}: ${key.at}`);
+    } else editTimes.push(key.at);
+  }
+}
+editTimes.sort((a, b) => a - b);
+if (!editTimes.length || editTimes[0] > 1 / 30) {
+  productionIssues.push('camera plan must start at frame zero');
+}
+for (let i = 0; i < editTimes.length; i++) {
+  const next = i + 1 < editTimes.length ? editTimes[i + 1] : END_REAL;
+  if (next - editTimes[i] > 2.0 + 1 / 30) {
+    productionIssues.push(`camera cadence gap ${(next - editTimes[i]).toFixed(2)}s at ${editTimes[i].toFixed(2)}s`);
+  }
+}
+
 // Reject the retired street-crossing rescue setup before a successful quality run can
 // trigger the separate YouTube workflow. This is a narrow story fingerprint, not a
 // general ban on traffic or crossing scenes in future original stories.
@@ -79,6 +123,19 @@ if (retiredRescueSignals.filter(Boolean).length >= 3) {
 type G = {kind: string; key: string; f: number; msg: string};
 const out: G[] = [];
 
+// Story continuity at beat boundaries. A cut may change framing, not world position.
+import {SH} from '../core/clock';
+for (let i = 1; i < SH.length; i++) {
+  const boundary = SH[i][1];
+  const before = stage(boundary - 1), after = stage(boundary);
+  for (const p of after.people) {
+    const prev = before.people.find(q => q.who === p.who);
+    if (!prev || p.bg || prev.bg || p.inCar || prev.inCar) continue;
+    const distance = Math.hypot(p.p[0] - prev.p[0], p.p[2] - prev.p[2]);
+    if (distance > 0.5) productionIssues.push(`character ${p.who} jumps ${distance.toFixed(2)}m at ${SH[i][0]}`);
+  }
+}
+
 // ---- LOGIC ----
 for (const i of logic()) out.push({kind: 'LOGIC', key: i.shot, f: i.f, msg: i.msg});
 
@@ -86,6 +143,36 @@ for (const i of logic()) out.push({kind: 'LOGIC', key: i.shot, f: i.f, msg: i.ms
 const cam = new THREE.PerspectiveCamera(40, ASPECT, 0.05, 80);
 for (let fr = 0; fr < TOTAL; fr++) {
   const rt = fr / 30, f = oldF(rt), st = stage(f), vel = velocities(f, st), c = camAt(rt); applyCam(cam, c);
+  // Reject invalid actor state before projecting it into the camera. NaN
+  // coordinates otherwise evade distance and framing comparisons silently.
+  const actorIds = new Set<string>();
+  let invalidStage = false;
+  for (const p of st.people) {
+    if (actorIds.has(p.who)) {
+      out.push({kind: 'LOGIC', key: c.key, f: fr, msg: `duplicate actor identity: ${p.who}`});
+      invalidStage = true;
+    }
+    actorIds.add(p.who);
+    if (!p.p.every(Number.isFinite)) {
+      out.push({kind: 'LOGIC', key: c.key, f: fr, msg: `non-finite actor position: ${p.who}`});
+      invalidStage = true;
+    }
+  }
+  // Validate every moving/interactive world object too. Invalid vehicle or
+  // cart coordinates can poison collision, camera and floor checks alike.
+  for (const [kind, objects] of [['car', st.cars], ['cart', st.carts], ['meter', st.meters]] as const) {
+    objects.forEach((object, index) => {
+      if (!object.p.every(Number.isFinite)) {
+        out.push({kind: 'LOGIC', key: c.key, f: fr, msg: `non-finite ${kind} position at index ${index}`});
+        invalidStage = true;
+      }
+      if (object.ry !== undefined && !Number.isFinite(object.ry)) {
+        out.push({kind: 'LOGIC', key: c.key, f: fr, msg: `non-finite ${kind} rotation at index ${index}`});
+        invalidStage = true;
+      }
+    });
+  }
+  if (invalidStage) continue;
   st.people.forEach((p, i) => {
     if (!p.inCar && !p.sit && Math.abs(p.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `${p.who} ${p.p[1] > 0 ? 'floating' : 'sunk'} y=${p.p[1].toFixed(2)}`});
     if (p.bg && Math.abs(p.p[0] - c.p.x) > 32) return;

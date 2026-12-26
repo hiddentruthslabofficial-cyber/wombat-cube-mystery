@@ -74,6 +74,10 @@ def main() -> None:
     if len(spans) < 40:
         raise SystemExit(f"Only {len(spans)} timed words; production requires at least 40")
 
+    duration = len(audio) / sample_rate
+    if not 35.0 <= duration <= 58.0:
+        raise SystemExit(f"Narration duration {duration:.2f}s outside required 35–58s; refusing production timeline")
+
     # The previous rendered mix measured only -28.4 LUFS / -11.4 dBFS peak.
     # Apply conservative peak-safe gain so narration is intelligible on phones.
     source_peak = float(abs(audio).max())
