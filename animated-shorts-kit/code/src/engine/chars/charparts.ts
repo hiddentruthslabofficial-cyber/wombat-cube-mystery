@@ -13,7 +13,7 @@ export const SK = {
   NECK: 0.49, HC: 0.205,                // neck pivot above hips, head centre above neck
   SX: 0.135, SY: 0.375,                 // shoulder (front view) relative to hips (arms hug the narrower body)
   UA: 0.215, FA: 0.2,                   // upper arm, forearm (hands hang at the hip line, not the knees)
-  RX: 0.205, RY: 0.205,                 // FACES: head radii - white ball, h:w ~0.96 after SHAPES (RC 0.9-1.05)
+  RX: 0.165, RY: 0.165,                 // Shared stickman head radii: ~20% smaller, close to torso width across adult cast
   TOP: 0.56, BOT: 0.075,                // body top above hips / bottom below hips
 };
 /** FACES: leg length removed vs the old rig (m) - in-car seats and props that sat on the old hip height move up/down by this */
