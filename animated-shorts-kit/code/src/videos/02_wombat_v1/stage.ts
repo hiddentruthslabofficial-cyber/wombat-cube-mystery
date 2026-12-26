@@ -16,7 +16,7 @@ export function stage(f:number):Stage {
  switch(s.name){
   case 'hook':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral'],[72,'idle','worried']]),gaze:[2,1,8]});
-   P.push({who:'youngman',p:[mix(-1.35,-0.75,t),0,8.2],view:'side',pace:0.78,...seq(lf,[[0,'walk','neutral'],[48,'lookSide','worried']]),gaze:[2,1,7]});
+   P.push({who:'youngman',p:[mix(-1.35,-0.75,t),0,10.6],view:'side',pace:0.78,...seq(lf,[[0,'walk','neutral'],[48,'lookSide','worried']]),gaze:[2,1,7]});
    phone(1.4,7.3,0.34); break;
   case 'setup':
    P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral'],[60,'idle','neutral']]),gaze:[2,1,8]});
