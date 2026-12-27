@@ -5,6 +5,8 @@ import * as THREE from 'three';
 export const INK = '#17151b';
 /** Global character-style switch: keep every story on the same clean stickman base rig. */
 export const STICKMAN_MODE = true;
+/** Shared scale for the rendered head mesh and its facial features; keep both paths in sync. */
+export const STICKMAN_HEAD_K = 0.52;
 
 // ---------- skeleton (metres, adult, before Look.scale) ----------
 export const SK = {
@@ -544,7 +546,7 @@ function hairSideBack(g: G, L: Look, rx: number, ry: number, view: View) {
   g.beginPath(); g.moveTo(-rx * 0.2, -ry * 0.8); g.quadraticCurveTo(-rx * 0.7, -ry * 0.6, -rx * 0.8, -ry * 0.1); g.stroke();
 }
 export function headTex(who: Who, view: View): PartTex {
-  const L = LOOKS[who], k = L.headK ?? 1, rx = SK.RX * k, ry = SK.RY * k;
+  const L = LOOKS[who], k = (L.headK ?? 1) * STICKMAN_HEAD_K, rx = SK.RX * k, ry = SK.RY * k;
   return mk(`head:${who}:${view}`, rx * 2.8, ry * 3.0, rx * 1.4, ry * 1.6, 1150, (g) => {
     // hair behind the head (bun, bob volume)
     if (!STICKMAN_MODE && L.hairStyle === 'bun') { const bx = view === 'side' ? -rx * 0.75 : 0, by = view === 'side' ? -ry * 0.75 : -ry * 1.02; g.beginPath(); g.arc(bx, by, 0.075 * k, 0, 7); fillInk(g, L.hair);
