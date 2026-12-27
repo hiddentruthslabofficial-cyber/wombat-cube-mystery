@@ -111,13 +111,13 @@ function brush(g: G, p0: Pt, c: Pt, p1: Pt, w0: number, wm: number, w1: number, 
 /** brush-weight outline: the ink shape shifted down/back, painted UNDER the fill -> heavier lower edge, lighter top edge */
 function inkUnder(g: G, path: () => void, k = 1) { g.save(); g.translate(INK_DX * k * 0.5, INK_DY * k * 0.5); rawInk++; g.beginPath(); path(); g.lineWidth = OUT * 0.6; g.strokeStyle = INK; g.stroke(); rawInk--; g.fillStyle = INK; g.fill(); g.restore(); }
 function poly(g: G, pts: Pt[]) { g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.closePath(); }
-/** head silhouette: superellipse with jaw widening, shear and (side view) a forward chin */
+/** Shared stickman head silhouette: a slightly narrow, upright oval with jaw widening, shear and (side view) a forward chin */
 function headPts(who: Who, view: View, rx: number, ry: number): Pt[] {
   const S = SHAPES[who], out: Pt[] = [], n = S.sq, N = 72, sk = view === 'back' ? -S.sk : S.sk;
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
     let x = Math.sign(c) * Math.pow(Math.abs(c), 2 / n), y = Math.sign(s) * Math.pow(Math.abs(s), 2 / n);   // y down: +1 = chin
-    x *= rx * S.w * (1 + S.jaw * y); y *= ry * S.h;
+    x *= rx * S.w * 0.86 * (1 + S.jaw * y); y *= ry * S.h * 1.12;
     x += sk * rx * (y / ry);
     if (view === 'side') x += 0.07 * rx * Math.max(0, y / ry) * Math.max(0, c) - 0.03 * rx * Math.max(0, -y / ry);   // chin forward, skull back
     out.push([x, y]);
