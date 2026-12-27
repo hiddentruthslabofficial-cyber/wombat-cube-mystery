@@ -40,7 +40,7 @@ export const TAKES:Take[]=[
   K(R.reveal+4.0,'shopper','MS',-18,4,36,{move:'dolly',lead:0.12,dur:0.62,push:1.04}),
   K(R.reveal+5.0,['youngman','shopper'],'MS',72,7,40,{move:'arc',lead:0.12,dur:0.62,push:1.03})]},
  {name:'payoff',why:'Finish with readable character coverage, a phone detail, and distinct reverse/side angles rather than repeating the storefront view.',keys:[
-  K(R.payoff,['youngman','shopper'],'FS',0,9,44,{move:'dolly',lead:0.12,dur:0.72,push:1.02,track:5}),
+  K(R.payoff,['youngman','shopper'],'FS',-155,10,44,{move:'dolly',lead:0.12,dur:0.72,push:1.02,track:5}),
   K(R.payoff+1.0,'shopper','MS',-112,8,40,{move:'arc',lead:0.12,dur:0.66,push:1.0}),
   K(R.payoff+2.0,'youngman','MS',72,8,40,{move:'dolly',lead:0.12,dur:0.66,push:1.02,track:3}),
   K(R.payoff+3.0,['youngman','shopper'],'WS',168,11,46,{move:'arc',lead:0.12,dur:0.72,push:0.98,pan:true}),
