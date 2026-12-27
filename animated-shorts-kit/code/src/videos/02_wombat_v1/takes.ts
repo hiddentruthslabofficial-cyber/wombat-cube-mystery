@@ -12,7 +12,7 @@ export const TAKES:Take[]=[
  {name:'setup',why:'Use distinct inserts and changing angles as he notices the phone and moves toward it.',keys:[
   K(R.setup,'youngman','MS',-90,5,40,{push:1.04,track:6}),
   K(R.setup+1.0,'prop:phone','CU',-8,54,34,{move:'dolly',lead:0.12,dur:0.58,push:1.0,track:2}),
-  K(R.setup+2.0,'youngman','FS',-72,7,40,{move:'whip',lead:0.12,dur:0.38,push:1.05,pan:true,smooth:2}),
+  K(R.setup+2.0,'youngman','FS',-72,7,40,{move:'dolly',lead:0.12,dur:0.68,push:1.05,pan:true}),
   K(R.setup+3.0,['youngman','shopper'],'MS',180,9,42,{move:'arc',lead:0.14,dur:0.68,push:1.02}),
   K(R.setup+4.0,'youngman','MCU',-105,5,36,{move:'dolly',lead:0.12,dur:0.62,push:1.06}),
   K(R.setup+5.0,'youngman','FS',-90,7,38,{move:'arc',lead:0.12,dur:0.62,push:1.02,pan:true})]},
