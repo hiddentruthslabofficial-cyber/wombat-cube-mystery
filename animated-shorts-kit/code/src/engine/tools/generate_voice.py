@@ -74,6 +74,30 @@ def main() -> None:
     if len(spans) < 40:
         raise SystemExit(f"Only {len(spans)} timed words; production requires at least 40")
 
+    # Kokoro can report adjacent phoneme groups with a tiny boundary overlap.
+    # Split that overlap at its midpoint so the word timeline is monotonic while
+    # preserving both model-derived word centres. Large overlaps are not silently
+    # hidden: they indicate a timing/model problem and must stop production.
+    clean_spans = list(spans)
+    repaired = 0
+    for i in range(1, len(clean_spans)):
+        prev_start, prev_end = clean_spans[i - 1]
+        curr_start, curr_end = clean_spans[i]
+        overlap = prev_end - curr_start
+        if overlap > 0:
+            if overlap > 0.12:
+                raise SystemExit(
+                    f"Native word timing overlap {overlap:.3f}s before "
+                    f"{spoken_words[i]!r}; refusing to distort narration sync"
+                )
+            boundary = (prev_end + curr_start) / 2
+            clean_spans[i - 1] = (prev_start, boundary)
+            clean_spans[i] = (boundary, curr_end)
+            repaired += 1
+    if any(b <= a for a, b in clean_spans):
+        raise SystemExit("Native word timing repair produced a zero-length word span")
+    spans = clean_spans
+
     duration = len(audio) / sample_rate
     if not 35.0 <= duration <= 58.0:
         raise SystemExit(f"Narration duration {duration:.2f}s outside required 35–58s; refusing production timeline")
@@ -143,7 +167,7 @@ export const warp = (t: number) => {{
 }};
 '''
     (STORY / "timeline.ts").write_text(timeline, encoding="utf-8")
-    print(f"VOICE_OK voice={VOICE} words={len(words_ts)} duration={duration:.2f}s gain={gain:.3f} wav={out_audio}")
+    print(f"VOICE_OK voice={VOICE} words={len(words_ts)} duration={duration:.2f}s gain={gain:.3f} repaired_overlaps={repaired} wav={out_audio}")
     print(f"TIMELINE_OK beats={shot_real}")
 
 if __name__ == "__main__":
