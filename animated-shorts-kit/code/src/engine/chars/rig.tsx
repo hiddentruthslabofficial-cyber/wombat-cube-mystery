@@ -4,7 +4,7 @@
 // Limbs use an ink layer + fill layer per segment (all inks below all fills) so joints read as one continuous stroke.
 import React from 'react';
 import * as THREE from 'three';
-import {CART_K, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex} from './charparts';
+import {CART_K, SK, LOOKS, FACE, STICKMAN_HEAD_K, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex} from './charparts';
 
 const heldPhoneBody = new THREE.MeshToonMaterial({color:'#202735'});
 const heldPhoneScreen = new THREE.MeshBasicMaterial({color:'#9fc7dc'});
@@ -388,7 +388,7 @@ const ZT: Record<View, {lL: number; lR: number; body: number; aL: number; aR: nu
 };
 
 export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel?: THREE.Vector3 | null}> = ({c, f, cam, vel}) => {
-  const L = LOOKS[c.who], S = L.scale ?? 1, hk = (L.headK ?? 1) * 0.72, big = !!L.bigArms;
+  const L = LOOKS[c.who], S = L.scale ?? 1, hk = (L.headK ?? 1) * STICKMAN_HEAD_K, big = !!L.bigArms;
   const yaw = Math.atan2(cam.x - c.p[0], cam.z - c.p[2]);
   // ---- view from motion relative to the camera: across = side view (facing the way it moves), toward = front, away = back
   let view: View = c.view && c.view !== 'auto' ? c.view : 'front', dir = c.dir ?? 1;
