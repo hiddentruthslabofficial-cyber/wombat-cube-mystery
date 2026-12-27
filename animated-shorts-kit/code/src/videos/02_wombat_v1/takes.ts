@@ -5,23 +5,23 @@ export const PROPS:Props={};
 export const TAKES:Take[]=[
  {name:'hook',why:'Open on the woman, insert the dropped phone, then reveal the young man and the sidewalk geography.',keys:[
   K(R.hook,'shopper','MS',-18,7,38,{push:1.05,track:5}),
-  K(R.hook+0.9,'prop:phone','MS',0,62,34,{move:'dolly',lead:0.12,dur:0.55,push:1.0,track:2}),
+  K(R.hook+0.9,'prop:phone','CU',0,62,34,{move:'dolly',lead:0.12,dur:0.55,push:1.0,track:2}),
   K(R.hook+2.0,'youngman','FS',-72,8,40,{move:'arc',lead:0.14,dur:0.65,push:1.05,track:6}),
   K(R.hook+3.2,['shopper','youngman'],'WS',-68,10,42,{move:'arc',lead:0.16,dur:0.7,push:1.02,pan:true}),
   K(R.hook+4.5,'youngman','MS',-72,5,36,{move:'dolly',lead:0.14,dur:0.65,push:1.08})]},
  {name:'setup',why:'Use distinct inserts and changing angles as he notices the phone and moves toward it.',keys:[
   K(R.setup,'youngman','MS',-90,5,40,{push:1.04,track:6}),
-  K(R.setup+1.0,'prop:phone','MS',-8,54,34,{move:'dolly',lead:0.12,dur:0.58,push:1.0,track:2}),
+  K(R.setup+1.0,'prop:phone','CU',-8,54,34,{move:'dolly',lead:0.12,dur:0.58,push:1.0,track:2}),
   K(R.setup+2.0,'youngman','FS',-72,7,40,{move:'dolly',lead:0.12,dur:0.68,push:1.05,pan:true}),
   K(R.setup+3.0,['youngman','shopper'],'MS',180,9,42,{move:'arc',lead:0.14,dur:0.68,push:1.02}),
   K(R.setup+4.0,'youngman','MS',-105,5,36,{move:'dolly',lead:0.12,dur:0.62,push:1.06}),
   K(R.setup+5.0,'youngman','FS',-90,7,38,{move:'arc',lead:0.12,dur:0.62,push:1.02,pan:true})]},
  {name:'pressure',why:'Alternate the moving phone, his reaction, and the two-character geography as the phone skids.',keys:[
   K(R.pressure,'youngman','MS',0,6,60,{push:1.04,track:7}),
-  K(R.pressure+0.9,'prop:phone','MS',0,58,34,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
+  K(R.pressure+0.9,'prop:phone','CU',0,58,34,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
   K(R.pressure+1.8,'youngman','MS',-18,4,56,{move:'arc',lead:0.12,dur:0.6,push:1.08}),
   K(R.pressure+2.7,['youngman','shopper'],'WS',0,10,60,{move:'arc',lead:0.12,dur:0.62,push:1.02,pan:true}),
-  K(R.pressure+3.6,'prop:phone','MS',12,58,34,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
+  K(R.pressure+3.6,'prop:phone','CU',12,58,34,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
   K(R.pressure+4.5,'youngman','MS',12,4,48,{move:'whip',lead:0.1,dur:0.38,push:1.08,smooth:2}),
   K(R.pressure+5.4,'youngman','MS',-20,6,40,{move:'arc',lead:0.12,dur:0.6,push:1.04})]},
  {name:'rescue',why:'Keep the pickup on the open sidewalk side; alternate hands, phone, and the two-character reaction without losing spatial continuity.',keys:[
