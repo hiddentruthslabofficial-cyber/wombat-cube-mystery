@@ -6,7 +6,7 @@ export const INK = '#17151b';
 /** Global character-style switch: keep every story on the same clean stickman base rig. */
 export const STICKMAN_MODE = true;
 /** Shared scale for the rendered head mesh and its facial features; keep both paths in sync. */
-export const STICKMAN_HEAD_K = 0.52;
+export const STICKMAN_HEAD_K = 0.42;
 
 // ---------- skeleton (metres, adult, before Look.scale) ----------
 export const SK = {
