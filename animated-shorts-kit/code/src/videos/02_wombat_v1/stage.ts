@@ -30,7 +30,8 @@ export function stage(f:number):Stage {
    P.push({who:'youngman',p:[mix(-0.5,-0.55,t),0,7.8],view:'side',pace:0.78,...seq(lf,[[0,'lookSide','worried'],[105,'reach','worried']]),gaze:[1,1,7.2]});
    phone(mix(0.1,-0.8,t),7.3,0.52); break;
   case 'rescue':
-   P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral']]),gaze:[2,1,8]});
+   // Hold her at the pressure-beat endpoint until she turns back in the reveal.
+   P.push({who:'shopper',p:[4.0,0,8.3],...seq(lf,[[0,'idle','neutral']]),gaze:[0.4,1,7.4]});
    P.push({who:'youngman',p:[mix(-0.55,0.1,t),0,7.8],view:'side',...seq(lf,[[0,'reach','worried'],[72,'present','happy']]),gaze:[1,1,7.2]});
    // Start on the pavement at the end of pressure; lift only after the reach.
    { const lift=clamp((t-0.22)/0.58);
