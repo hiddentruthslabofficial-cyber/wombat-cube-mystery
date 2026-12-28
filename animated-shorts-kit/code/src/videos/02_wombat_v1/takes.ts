@@ -18,10 +18,10 @@ export const TAKES:Take[]=[
   K(R.setup+5.0,'youngman','FS',-90,7,38,{move:'arc',lead:0.12,dur:0.62,push:1.02,pan:true})]},
  {name:'pressure',why:'Alternate the moving phone, his reaction, and the two-character geography as the phone skids.',keys:[
   K(R.pressure,'youngman','MS',0,6,60,{push:1.04,track:7}),
-  K(R.pressure+0.9,'prop:phone','CU',0,58,34,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
+  K(R.pressure+0.9,'prop:phone','CU',90,58,34,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
   K(R.pressure+1.8,'youngman','MS',-18,4,56,{move:'arc',lead:0.12,dur:0.6,push:1.08}),
   K(R.pressure+2.7,['youngman','shopper'],'WS',0,10,60,{move:'arc',lead:0.12,dur:0.62,push:1.02,pan:true}),
-  K(R.pressure+3.6,'prop:phone','CU',12,58,34,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
+  K(R.pressure+3.6,'prop:phone','CU',90,58,34,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
   K(R.pressure+4.5,'youngman','MS',12,4,48,{move:'whip',lead:0.1,dur:0.38,push:1.08,smooth:2}),
   K(R.pressure+5.4,'youngman','MS',-20,6,40,{move:'arc',lead:0.12,dur:0.6,push:1.04})]},
  {name:'rescue',why:'Keep the pickup on the open sidewalk side; alternate hands, phone, and the two-character reaction without losing spatial continuity.',keys:[
