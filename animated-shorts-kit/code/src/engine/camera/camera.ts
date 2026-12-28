@@ -121,7 +121,9 @@ function sampleAt(sub: string[], size: Size, f: number, cam: THREE.Vector3): Sam
         if (i >= 0) center = charPts(st.people[i], f, cam, vel[i]).handR.clone();
       }
       if (center) {
-        const h = [0.14, 0.22, 0.055];
+        // Match the actual 0.12 × 0.22 × 0.025 m phone mesh, with a small framing margin.
+        // The old bounds doubled the phone's real size and made CU inserts fill/crop the frame.
+        const h = [0.07, 0.12, 0.02];
         for (const d of [[h[0], 0, 0], [-h[0], 0, 0], [0, h[1], 0], [0, -h[1], 0], [0, 0, h[2]], [0, 0, -h[2]]]) pts.push(center.clone().add(V(d[0], d[1], d[2])));
         anchor.add(center); na++;
       }
