@@ -94,9 +94,37 @@ def main() -> None:
             clean_spans[i - 1] = (prev_start, boundary)
             clean_spans[i] = (boundary, curr_end)
             repaired += 1
-    if any(b <= a for a, b in clean_spans):
-        raise SystemExit("Native word timing repair produced a zero-length word span")
-    spans = clean_spans
+    # The gate requires the first spoken word to begin at or after t=0.
+    # Some native phoneme alignments include a tiny negative onset; clamp only
+    # that leading onset, and reject anything outside the safe tolerance.
+    if clean_spans and clean_spans[0][0] < 0:
+        if clean_spans[0][0] < -0.12:
+            raise SystemExit(
+                f"Native first-word onset {clean_spans[0][0]:.3f}s is outside safe tolerance"
+            )
+        clean_spans[0] = (0.0, clean_spans[0][1])
+        repaired += 1
+
+    # Validate again at the exact 4-decimal precision written to timeline.ts.
+    # This prevents serialization rounding from reintroducing an overlap.
+    rounded_spans = [(round(a, 4), round(b, 4)) for a, b in clean_spans]
+    for i in range(1, len(rounded_spans)):
+        prev_start, prev_end = rounded_spans[i - 1]
+        curr_start, curr_end = rounded_spans[i]
+        if curr_start < prev_end:
+            overlap = prev_end - curr_start
+            if overlap > 0.12:
+                raise SystemExit(
+                    f"Serialized word timing overlap {overlap:.4f}s before "
+                    f"{spoken_words[i]!r}"
+                )
+            boundary = round((prev_end + curr_start) / 2, 4)
+            rounded_spans[i - 1] = (prev_start, boundary)
+            rounded_spans[i] = (boundary, curr_end)
+            repaired += 1
+    if any(a < 0 or b <= a for a, b in rounded_spans):
+        raise SystemExit("Native word timing repair produced an invalid word span")
+    spans = rounded_spans
 
     duration = len(audio) / sample_rate
     if not 35.0 <= duration <= 58.0:
