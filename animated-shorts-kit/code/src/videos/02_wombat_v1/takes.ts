@@ -34,13 +34,13 @@ export const TAKES:Take[]=[
   K(R.rescue+6.0,['youngman','shopper'],'MS',-72,8,42,{move:'arc',lead:0.12,dur:0.62,push:1.02})]},
  {name:'reveal',why:'Cut between the raised phone, the woman realizing what she lost, and their shared reaction.',keys:[
   K(R.reveal,'youngman','MS',-72,5,38,{push:1.05,track:5}),
-  K(R.reveal+1.0,'shopper','MS',-72,4,34,{move:'dolly',lead:0.12,dur:0.62,push:1.08}),
+  K(R.reveal+1.0,'shopper','MS',-18,8,38,{move:'dolly',lead:0.12,dur:0.62,push:1.08}),
   K(R.reveal+2.0,['youngman','shopper'],'MS',90,6,40,{move:'arc',lead:0.14,dur:0.68,push:1.05}),
   K(R.reveal+3.0,'youngman','MS',-18,8,38,{move:'dolly',lead:0.12,dur:0.62,push:1.0,track:4}),
-  K(R.reveal+4.0,'shopper','MS',-72,4,36,{move:'dolly',lead:0.12,dur:0.62,push:1.04}),
+  K(R.reveal+4.0,'shopper','MS',-18,8,38,{move:'dolly',lead:0.12,dur:0.62,push:1.04}),
   K(R.reveal+5.0,['youngman','shopper'],'MS',72,7,40,{move:'arc',lead:0.12,dur:0.62,push:1.03})]},
  {name:'payoff',why:'Finish with readable character coverage, a phone detail, and distinct reverse/side angles rather than repeating the storefront view.',keys:[
-  K(R.payoff,['youngman','shopper'],'FS',-72,10,44,{move:'dolly',lead:0.12,dur:0.72,push:1.02,track:5}),
+  K(R.payoff,['youngman','shopper'],'FS',-155,10,44,{move:'dolly',lead:0.12,dur:0.72,push:1.02,track:5}),
   K(R.payoff+1.0,'shopper','MS',-112,8,40,{move:'arc',lead:0.12,dur:0.66,push:1.0}),
   K(R.payoff+2.0,'youngman','MS',72,8,40,{move:'dolly',lead:0.12,dur:0.66,push:1.02,track:3}),
   K(R.payoff+3.0,['youngman','shopper'],'WS',168,11,46,{move:'arc',lead:0.12,dur:0.72,push:0.98,pan:true}),
