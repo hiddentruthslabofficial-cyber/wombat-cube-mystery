@@ -39,17 +39,18 @@ export const TAKES:Take[]=[
   K(R.reveal+3.0,'youngman','MS',-18,8,38,{move:'dolly',lead:0.12,dur:0.62,push:1.0,track:4}),
   K(R.reveal+4.0,'shopper','WS',90,10,46,{move:'dolly',lead:0.12,dur:0.62,push:1.0}),
   K(R.reveal+5.0,['youngman','shopper'],'FS',0,8,46,{move:'arc',lead:0.12,dur:0.62,push:1.03})]},
- {name:'payoff',why:'Finish with readable character coverage, a phone detail, and distinct reverse/side angles rather than repeating the storefront view.',keys:[
-  K(R.payoff,['youngman','shopper'],'FS',0,10,50,{move:'dolly',lead:0.12,dur:0.72,push:1.02,track:5}),
-  K(R.payoff+1.0,'shopper','FS',-72,8,56,{move:'arc',lead:0.12,dur:0.66,push:1.0}),
-  K(R.payoff+2.0,'youngman','FS',-72,8,56,{move:'dolly',lead:0.12,dur:0.66,push:1.0,track:3}),
-  K(R.payoff+3.0,['youngman','shopper'],'FS',0,10,50,{move:'arc',lead:0.12,dur:0.72,push:1.0}),
-  K(R.payoff+4.0,'shopper','WS',-72,11,50,{move:'dolly',lead:0.12,dur:0.66,push:0.98}),
-  K(R.payoff+5.0,'shopper','WS',-72,11,50,{move:'arc',lead:0.12,dur:0.72,push:0.98}),
-  K(R.payoff+6.0,['youngman','shopper'],'FS',0,10,50,{move:'pullpush',lead:0.12,dur:0.72,push:0.98}),
-  K(R.payoff+7.0,['youngman','shopper'],'WS',0,12,52,{move:'dolly',lead:0.1,dur:0.72,push:0.98}),
-  K(R.payoff+8.0,'youngman','FS',-72,9,42,{move:'arc',lead:0.1,dur:0.72,push:1.0}),
-  K(E-1.0,['youngman','shopper'],'WS',0,11,52,{move:'pullpush',lead:0.06,dur:0.95,push:0.94})]}
+ {name:'payoff',why:'Show the woman physically hurrying back, a clear handoff, her relief, and the young man leaving. Use distinct motivated reverse angles and a final moving pull-back.',keys:[
+  K(R.payoff,['youngman','shopper'],'WS',0,12,54,{move:'dolly',lead:0.12,dur:0.72,push:1.0,track:5}),
+  K(R.payoff+0.9,'shopper','MS',-28,9,48,{move:'arc',lead:0.1,dur:0.62,push:1.02,track:4}),
+  K(R.payoff+1.8,'youngman','MS',28,8,46,{move:'dolly',lead:0.1,dur:0.62,push:1.02,track:4}),
+  K(R.payoff+2.7,['youngman','shopper'],'FS',90,10,54,{move:'arc',lead:0.12,dur:0.68,push:1.0}),
+  K(R.payoff+3.6,'shopper','MS',-90,8,48,{move:'dolly',lead:0.1,dur:0.62,push:1.02}),
+  K(R.payoff+4.5,'prop:phone','WS',-12,42,54,{move:'dolly',lead:0.1,dur:0.55,push:1.0,track:2}),
+  K(R.payoff+5.4,'youngman','MS',-35,9,46,{move:'arc',lead:0.1,dur:0.62,push:1.02}),
+  K(R.payoff+6.3,'shopper','MS',35,9,46,{move:'arc',lead:0.1,dur:0.62,push:1.02}),
+  K(R.payoff+7.2,['youngman','shopper'],'WS',180,12,56,{move:'pullpush',lead:0.12,dur:0.72,push:0.98}),
+  K(E-1.0,['youngman','shopper'],'EWS',0,14,58,{move:'dolly',lead:0.06,dur:0.95,push:0.94})
+ ]}
 ];
 export const KICKS:Kick[]=[];
 export const WHIPS:Whip[]=[];
