@@ -55,7 +55,7 @@ if (WORDS.length >= 40) {
   let previousEnd = 0;
   for (const [word, start, end] of WORDS) {
     if (!word.trim() || !Number.isFinite(start) || !Number.isFinite(end) || start < previousEnd || end <= start || end > END_REAL) {
-      productionIssues.push('invalid or overlapping narration word timings');
+      productionIssues.push(`invalid narration timing at word ${WORDS.indexOf(WORDS.find(w => w[0] === word && w[1] === start && w[2] === end) ?? [word,start,end])}: ${JSON.stringify({word,start,end,previousEnd,END_REAL,empty:!word.trim(),finite:Number.isFinite(start)&&Number.isFinite(end),overlap:start<previousEnd,nonPositive:end<=start,outOfRange:end>END_REAL})}`);
       break;
     }
     previousEnd = end;
