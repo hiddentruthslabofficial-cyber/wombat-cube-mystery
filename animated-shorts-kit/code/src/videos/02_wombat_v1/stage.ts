@@ -28,7 +28,7 @@ export function stage(f:number):Stage {
    phone(mix(0.1,-0.8,t),7.3,0.52); break;
   case 'rescue':
    { const lift=clamp((lf-30)/48), held=lf>=78, manX=mix(-0.55,0.1,t);
-   P.push({who:'shopper',p:[2.2,0,7.1],...seq(lf,[[0,'idle','neutral']]),gaze:[2,1,8]});
+   P.push({who:'shopper',p:[2.2,0,mix(4.2,3.6,t)],pace:0.38,...seq(lf,[[0,'walk','neutral'],[72,'idle','neutral']]),gaze:[2,1,8]});
    P.push({who:'youngman',p:[manX,0,7.8],view:'side',heldProp:held?'phone':undefined,...seq(lf,[[0,'reach','worried'],[72,'wave','happy']]),gaze:[1,1,7.2]});
    // Keep the loose phone's horizontal path tied to the rescuer's reaching hand.
    // This prevents the prop drifting away from the wrist before it becomes hand-attached.
@@ -36,7 +36,7 @@ export function stage(f:number):Stage {
    }
    break;
   case 'reveal':
-   P.push({who:'shopper',p:[mix(2.2,1.1,t),0,mix(4.2,5.2,t)],pace:0.58,...seq(lf,[[0,'lookSide','worried'],[42,'walk','worried'],[68,'cheer','happy']]),gaze:[0.4,1,7.4]});
+   P.push({who:'shopper',p:[mix(2.2,1.1,t),0,mix(3.6,5.2,t)],pace:0.58,...seq(lf,[[0,'lookSide','worried'],[42,'walk','worried'],[68,'cheer','happy']]),gaze:[0.4,1,7.4]});
    P.push({who:'youngman',p:[0.1,0,7.8],heldProp:'phone',...seq(lf,[[0,'wave','happy'],[70,'idle','happy']]),gaze:[1,1,7.2]});
    break;
   case 'payoff':
