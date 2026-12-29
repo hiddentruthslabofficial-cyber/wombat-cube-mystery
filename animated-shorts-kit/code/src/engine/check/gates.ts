@@ -53,9 +53,10 @@ if (sortedBeatTimes.some((t, i) => i > 0 && t - sortedBeatTimes[i - 1] < 1 / 30)
 // A provisional clock must never pass as a voice-synced production timeline.
 if (WORDS.length >= 40) {
   let previousEnd = 0;
-  for (const [word, start, end] of WORDS) {
+  for (let wordIndex = 0; wordIndex < WORDS.length; wordIndex++) {
+    const [word, start, end] = WORDS[wordIndex];
     if (!word.trim() || !Number.isFinite(start) || !Number.isFinite(end) || start < previousEnd || end <= start || end > END_REAL) {
-      productionIssues.push(`invalid narration timing at word ${WORDS.indexOf(WORDS.find(w => w[0] === word && w[1] === start && w[2] === end) ?? [word,start,end])}: ${JSON.stringify({word,start,end,previousEnd,END_REAL,empty:!word.trim(),finite:Number.isFinite(start)&&Number.isFinite(end),overlap:start<previousEnd,nonPositive:end<=start,outOfRange:end>END_REAL})}`);
+      productionIssues.push(`invalid narration timing at word ${wordIndex}: ${JSON.stringify({word,start,end,previousEnd,END_REAL,empty:!word.trim(),finite:Number.isFinite(start)&&Number.isFinite(end),overlap:start<previousEnd,nonPositive:end<=start,outOfRange:end>END_REAL})}`);
       break;
     }
     previousEnd = end;
