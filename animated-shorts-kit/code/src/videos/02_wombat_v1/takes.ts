@@ -34,22 +34,22 @@ export const TAKES:Take[]=[
   K(R.rescue+6.0,['youngman','shopper'],'MS',-72,8,42,{move:'arc',lead:0.12,dur:0.62,push:1.02})]},
  {name:'reveal',why:'Cut between the raised phone, the woman realizing what she lost, and their shared reaction.',keys:[
   K(R.reveal,'youngman','MS',-72,5,38,{push:1.05,track:5}),
-  K(R.reveal+1.0,'shopper','MS',-72,8,42,{move:'dolly',lead:0.12,dur:0.62,push:1.08}),
-  K(R.reveal+2.0,['youngman','shopper'],'MS',-72,8,44,{move:'arc',lead:0.14,dur:0.68,push:1.05}),
+  K(R.reveal+1.0,'shopper','FS',0,8,46,{move:'dolly',lead:0.12,dur:0.62,push:1.08}),
+  K(R.reveal+2.0,['youngman','shopper'],'FS',0,8,48,{move:'arc',lead:0.14,dur:0.68,push:1.05}),
   K(R.reveal+3.0,'youngman','MS',-18,8,38,{move:'dolly',lead:0.12,dur:0.62,push:1.0,track:4}),
   K(R.reveal+4.0,'shopper','WS',90,10,46,{move:'dolly',lead:0.12,dur:0.62,push:1.0}),
-  K(R.reveal+5.0,['youngman','shopper'],'MS',90,7,40,{move:'arc',lead:0.12,dur:0.62,push:1.03})]},
+  K(R.reveal+5.0,['youngman','shopper'],'FS',0,8,46,{move:'arc',lead:0.12,dur:0.62,push:1.03})]},
  {name:'payoff',why:'Finish with readable character coverage, a phone detail, and distinct reverse/side angles rather than repeating the storefront view.',keys:[
-  K(R.payoff,['youngman','shopper'],'FS',-72,10,48,{move:'dolly',lead:0.12,dur:0.72,push:1.02,track:5}),
+  K(R.payoff,['youngman','shopper'],'FS',0,10,50,{move:'dolly',lead:0.12,dur:0.72,push:1.02,track:5}),
   K(R.payoff+1.0,'shopper','MS',-72,8,44,{move:'arc',lead:0.12,dur:0.66,push:1.0}),
   K(R.payoff+2.0,'youngman','MS',-72,8,44,{move:'dolly',lead:0.12,dur:0.66,push:1.02,track:3}),
-  K(R.payoff+3.0,['youngman','shopper'],'FS',-72,10,48,{move:'arc',lead:0.12,dur:0.72,push:1.0}),
+  K(R.payoff+3.0,['youngman','shopper'],'FS',0,10,50,{move:'arc',lead:0.12,dur:0.72,push:1.0}),
   K(R.payoff+4.0,'shopper','WS',-72,11,50,{move:'dolly',lead:0.12,dur:0.66,push:0.98}),
   K(R.payoff+5.0,'shopper','WS',-72,11,50,{move:'arc',lead:0.12,dur:0.72,push:0.98}),
-  K(R.payoff+6.0,['youngman','shopper'],'FS',-72,10,48,{move:'pullpush',lead:0.12,dur:0.72,push:0.98}),
-  K(R.payoff+7.0,['youngman','shopper'],'WS',-72,12,50,{move:'dolly',lead:0.1,dur:0.72,push:0.98}),
+  K(R.payoff+6.0,['youngman','shopper'],'FS',0,10,50,{move:'pullpush',lead:0.12,dur:0.72,push:0.98}),
+  K(R.payoff+7.0,['youngman','shopper'],'WS',0,12,52,{move:'dolly',lead:0.1,dur:0.72,push:0.98}),
   K(R.payoff+8.0,'youngman','FS',-72,9,42,{move:'arc',lead:0.1,dur:0.72,push:1.0}),
-  K(E-1.0,['youngman','shopper'],'WS',-72,11,50,{move:'pullpush',lead:0.06,dur:0.95,push:0.94})]}
+  K(E-1.0,['youngman','shopper'],'WS',0,11,52,{move:'pullpush',lead:0.06,dur:0.95,push:0.94})]}
 ];
 export const KICKS:Kick[]=[];
 export const WHIPS:Whip[]=[];
