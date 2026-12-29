@@ -21,8 +21,8 @@ export const TAKES:Take[]=[
   K(R.pressure+0.9,'prop:phone','WS',-72,48,50,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
   K(R.pressure+1.8,'youngman','MS',-18,4,56,{move:'arc',lead:0.12,dur:0.6,push:1.08}),
   K(R.pressure+2.7,['youngman','shopper'],'WS',0,10,60,{move:'arc',lead:0.12,dur:0.62,push:1.02,pan:true}),
-  K(R.pressure+3.6,'prop:phone','WS',-72,48,50,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
-  K(R.pressure+4.5,'youngman','MS',12,4,48,{move:'whip',lead:0.1,dur:0.38,push:1.08,smooth:2}),
+  K(R.pressure+3.6,'prop:phone','EWS',0,48,56,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
+  K(R.pressure+4.5,'youngman','FS',12,4,58,{move:'whip',lead:0.1,dur:0.38,push:1.02,smooth:2}),
   K(R.pressure+5.4,'youngman','MS',-20,6,40,{move:'arc',lead:0.12,dur:0.6,push:1.04})]},
  {name:'rescue',why:'Keep the pickup on the open sidewalk side; alternate hands, phone, and the two-character reaction without losing spatial continuity.',keys:[
   K(R.rescue,'youngman','FS',-90,7,42,{push:1.0,track:5}),
@@ -41,8 +41,8 @@ export const TAKES:Take[]=[
   K(R.reveal+5.0,['youngman','shopper'],'FS',0,8,46,{move:'arc',lead:0.12,dur:0.62,push:1.03})]},
  {name:'payoff',why:'Finish with readable character coverage, a phone detail, and distinct reverse/side angles rather than repeating the storefront view.',keys:[
   K(R.payoff,['youngman','shopper'],'FS',0,10,50,{move:'dolly',lead:0.12,dur:0.72,push:1.02,track:5}),
-  K(R.payoff+1.0,'shopper','MS',-72,8,44,{move:'arc',lead:0.12,dur:0.66,push:1.0}),
-  K(R.payoff+2.0,'youngman','MS',-72,8,44,{move:'dolly',lead:0.12,dur:0.66,push:1.02,track:3}),
+  K(R.payoff+1.0,'shopper','FS',-72,8,56,{move:'arc',lead:0.12,dur:0.66,push:1.0}),
+  K(R.payoff+2.0,'youngman','FS',-72,8,56,{move:'dolly',lead:0.12,dur:0.66,push:1.0,track:3}),
   K(R.payoff+3.0,['youngman','shopper'],'FS',0,10,50,{move:'arc',lead:0.12,dur:0.72,push:1.0}),
   K(R.payoff+4.0,'shopper','WS',-72,11,50,{move:'dolly',lead:0.12,dur:0.66,push:0.98}),
   K(R.payoff+5.0,'shopper','WS',-72,11,50,{move:'arc',lead:0.12,dur:0.72,push:0.98}),
