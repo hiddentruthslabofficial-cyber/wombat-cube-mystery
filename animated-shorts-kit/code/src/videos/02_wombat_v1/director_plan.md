@@ -6,11 +6,11 @@ A woman unknowingly drops her phone while walking along a sidewalk. A passerby n
 
 ## Beat-by-beat visual direction
 1. HOOK — the loss: establish the woman continuing along the sidewalk while the phone is left behind. Frame the phone clearly, then reveal the young man noticing it.
-2. SETUP — pursuit: keep the woman moving away while the young man changes from a walk to a purposeful run toward the phone. Show foot contact and changing ground position; never run in place.
+2. SETUP — pursuit: keep the woman visibly walking away along the sidewalk while the young man changes from a walk to a purposeful run toward the phone. Both root positions must travel over the pavement; show foot contact and changing ground position, never run in place.
 3. PRESSURE — the phone moves: track low enough to read the phone's momentum-driven slide across the pavement, then include the young man's reach as he passes one stationary shopper. Do not show a wind gust or extra shopper; neither is staged in this version.
 4. RETRIEVAL — the catch: show the hand reaching the phone, then a distinct recovered-phone hold. The prop must stop moving when caught and remain visibly presented by the young man.
-5. REVEAL — recognition: the young man calls out and raises the phone. Reframe to the woman's worried recognition and her glance toward the empty pocket, then return to a readable two-shot.
-6. PAYOFF — relief: show her approach and a clear phone handoff. Her expression changes to relief; the young man gives a modest wave and walks away. End with a moving pull-back, not a static pose.
+5. REVEAL — recognition: the young man calls out and raises the phone. Reframe to the woman's worried recognition and her glance toward the empty pocket; she turns and starts moving back toward him, then land on a readable two-shot.
+6. PAYOFF — relief: show the woman physically hurrying back into the young man's space, then a clear phone handoff with the phone visibly transferring from his hand to hers. Her expression changes from worry to relief; she holds the phone close while he gives a modest wave and exits. Use distinct reverse angles and a moving pull-back, not repeated storefront views or a static pose.
 
 ## Acting and camera rules
 - Young man: distinct noticing glance, grounded acceleration, reach only when close enough, clear phone presentation, calm exit.
