@@ -41,7 +41,8 @@ export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'audio/
 export const useSetData = () => useMats();
 type P = {d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 export const SetBefore: React.FC<P> = ({d, f, st, tod}) => (<>
-  <Set m={d} f={f} /><Town tod={tod} /><StreetClock hours={st.clock} />
+  {/* The grocery shell dominated every reverse angle; use the downtown block as the continuous sidewalk environment. */}
+  <Town tod={tod} /><StreetClock hours={st.clock} />
   {st.cars.map((c, i) => <Car key={i} c={c} />)}
 </>);
 const PhoneProp: React.FC<{p: [number,number,number]; ry?: number; tilt?: number}> = ({p,ry=0,tilt=0}) => {
