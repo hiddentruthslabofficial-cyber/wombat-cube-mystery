@@ -44,10 +44,10 @@ export const SetBefore: React.FC<P> = ({d, f, st, tod}) => (<>
   <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 40]} receiveShadow>
     <planeGeometry args={[120, 100]} /><primitive object={d.street} attach="material" />
   </mesh>
-  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.08, 9.15]} receiveShadow>
-    <planeGeometry args={[120, 2.7]} /><primitive object={d.walk} attach="material" />
+  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.08, 7.5]} receiveShadow>
+    <planeGeometry args={[120, 18]} /><primitive object={d.walk} attach="material" />
   </mesh>
-  <mesh position={[0, 0.02, 7.78]} receiveShadow>
+  <mesh position={[0, 0.02, -1.55]} receiveShadow>
     <boxGeometry args={[120, 0.18, 0.18]} /><meshToonMaterial color="#b8ad98" />
   </mesh>
   {st.cars.map((c, i) => <Car key={i} c={c} />)}
