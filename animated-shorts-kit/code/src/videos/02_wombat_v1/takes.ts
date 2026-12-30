@@ -36,7 +36,7 @@ export const TAKES:Take[]=[
   K(R.reveal,'youngman','MS',-72,5,38,{push:1.05,track:5}),
   K(R.reveal+1.0,'shopper','FS',0,8,46,{move:'dolly',lead:0.12,dur:0.62,push:1.08}),
   K(R.reveal+2.0,['youngman','shopper'],'FS',0,8,48,{move:'arc',lead:0.14,dur:0.68,push:1.05}),
-  K(R.reveal+3.0,'youngman','MS',-18,8,38,{move:'dolly',lead:0.12,dur:0.62,push:1.0,track:4}),
+  K(R.reveal+3.0,'youngman','MS',-18,8,48,{move:'dolly',lead:0.12,dur:0.62,push:1.0,track:4}),
   K(R.reveal+4.0,'shopper','WS',90,10,46,{move:'dolly',lead:0.12,dur:0.62,push:1.0}),
   K(R.reveal+5.0,['youngman','shopper'],'FS',0,8,46,{move:'arc',lead:0.12,dur:0.62,push:1.03})]},
  {name:'payoff',why:'Show the woman physically hurrying back, a clear handoff, her relief, and the young man leaving. Use distinct motivated reverse angles and a final moving pull-back.',keys:[
