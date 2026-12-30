@@ -77,7 +77,7 @@ jobs:
               sys.exit("Story source is missing; refusing upload without duplicate-story protection.")
           import re
           story_text = story_path.read_text(encoding="utf-8").lower()
-          story_text = re.sub(r"^\\s*\\[[a-z]+\\]\\s*", "", story_text, flags=re.MULTILINE)
+          story_text = re.sub(r"^\s*\[[a-z]+\]\s*", "", story_text, flags=re.MULTILINE)
           story_text = re.sub(r"[^a-z0-9]+", " ", story_text).strip()
           story_marker = "Story fingerprint: " + hashlib.sha256(story_text.encode("utf-8")).hexdigest()
           credentials = Credentials(
@@ -136,7 +136,7 @@ jobs:
           body = {
               "snippet": {
                   "title": "He Found Her Lost Phone | Cinematic Stickman Short",
-                  "description": "A woman accidentally drops her phone on a busy sidewalk. A passerby spots it, follows it as it skids toward the curb, retrieves it, and returns it to her. A short cinematic story about honesty and kindness.\n\n#Shorts #StickmanAnimation #CinematicStory\n\n" + marker,
+                  "description": "A woman accidentally drops her phone on a busy sidewalk. A passerby spots it, follows it as it skids toward the curb, retrieves it, and returns it to her. A short cinematic story about honesty and kindness.\n\n#Shorts #StickmanAnimation #CinematicStory\n\n" + marker + "\n" + story_marker,
                   "tags": ["Shorts", "Stickman Animation", "Cinematic Story", "Animated Short", "Kindness Story"],
                   "categoryId": "22",
               },
