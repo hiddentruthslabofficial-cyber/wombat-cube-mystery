@@ -24,6 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: Checkout story source for duplicate-story fingerprint
+        uses: actions/checkout@v4
+        with:
+          ref: fix/cinematic-10-point-quality
       - name: Verify the source render workflow fully succeeded
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -68,6 +72,14 @@ jobs:
 
           digest = hashlib.sha256(video.read_bytes()).hexdigest()
           marker = "Source video SHA256: " + digest
+          story_path = Path("animated-shorts-kit/code/src/videos/02_wombat_v1/script.txt")
+          if not story_path.is_file():
+              sys.exit("Story source is missing; refusing upload without duplicate-story protection.")
+          import re
+          story_text = story_path.read_text(encoding="utf-8").lower()
+          story_text = re.sub(r"^\\s*\\[[a-z]+\\]\\s*", "", story_text, flags=re.MULTILINE)
+          story_text = re.sub(r"[^a-z0-9]+", " ", story_text).strip()
+          story_marker = "Story fingerprint: " + hashlib.sha256(story_text.encode("utf-8")).hexdigest()
           credentials = Credentials(
               None,
               refresh_token=os.environ["YT_REFRESH_TOKEN"],
@@ -100,7 +112,11 @@ jobs:
               for start in range(0, len(ids), 50):
                   batch = youtube.videos().list(part="snippet", id=",".join(ids[start:start+50])).execute()
                   for item in batch.get("items", []):
-                      if marker in item.get("snippet", {}).get("description", ""):
+                      snippet = item.get("snippet", {})
+                      description = snippet.get("description", "")
+                      title = snippet.get("title", "")
+                      legacy_title = "He Found Her Lost Phone | Cinematic Stickman Short"
+                      if marker in description or story_marker in description or title == legacy_title:
                           duplicate_id = item["id"]
                           break
                   if duplicate_id:
@@ -114,7 +130,7 @@ jobs:
 
           if duplicate_id:
               print("DUPLICATE_SKIPPED video_id=" + duplicate_id)
-              print("This exact MP4 SHA256 has already been uploaded; no second upload was created.")
+              print("This story fingerprint, legacy story title, or exact MP4 has already been uploaded; no second upload was created.")
               sys.exit(0)
 
           body = {
