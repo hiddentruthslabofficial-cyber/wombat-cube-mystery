@@ -2,6 +2,7 @@
 """Generate a free, local Kokoro male narration WAV and model-derived word timings."""
 from __future__ import annotations
 import re
+import math
 from pathlib import Path
 import soundfile as sf
 from kokoro_onnx import Kokoro
@@ -162,7 +163,10 @@ def main() -> None:
 
     old_starts = {"hook": 0, "setup": 126, "pressure": 330, "rescue": 600, "reveal": 870, "payoff": 1050}
     warp_points = [(shot_real[k], old_starts[k] / 30.0) for k in old_starts]
-    warp_points.append((duration, 40.0))
+    # The composition runs on whole 30 fps frames. Keep the true audio end separate,
+    # but ceil the composition end so a rounded final word cannot exceed END_REAL.
+    timeline_end = math.ceil(duration * 30) / 30
+    warp_points.append((timeline_end, 40.0))
     if any(warp_points[i][0] >= warp_points[i+1][0] or warp_points[i][1] >= warp_points[i+1][1] for i in range(len(warp_points)-1)):
         raise SystemExit("Narration beat spacing cannot map safely to the existing six-scene staging")
 
@@ -180,7 +184,7 @@ export const CAPS: [number, number][] = [
 export const SHOT_START: Record<string, number> = {{hook:0, setup:126, pressure:330, rescue:600, reveal:870, payoff:1050}};
 export const SHOT_REAL: Record<string, number> = {{{", ".join(f"{k}:{v:.4f}" for k,v in shot_real.items())}}};
 export const WORDS_REAL = WORDS;
-export const END_REAL = {duration:.4f};
+export const END_REAL = {timeline_end:.4f};
 export const VOICE_END = {duration:.4f};
 export const WARP: [number, number][] = [
   {fmt_rows([(round(a,4), round(b,4)) for a,b in warp_points])}
