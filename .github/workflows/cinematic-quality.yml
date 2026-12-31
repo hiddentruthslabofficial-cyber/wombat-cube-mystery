@@ -140,6 +140,32 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Enforce rendered camera-motion continuity
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          report = Path('animated-shorts-kit/code/out/frame-qa/motion.txt')
+          if not report.is_file():
+              raise SystemExit('Missing full-rate motion QA report; refusing release.')
+          failures = []
+          for line in report.read_text().splitlines():
+              if 'POP' not in line:
+                  continue
+              match = re.search(r'([0-9]+(?:\\.[0-9]+)?)% of the frame jumped', line)
+              if not match:
+                  failures.append('Unparseable POP report line: ' + line)
+                  continue
+              jump = float(match.group(1))
+              if jump > 3.5:
+                  failures.append(f'Camera/scene pop {jump:.1f}% exceeds 3.5% limit: {line}')
+          if failures:
+              print('POST-RENDER VISUAL QA: FAIL')
+              print('\\n'.join(failures))
+              raise SystemExit(1)
+          print('POST-RENDER VISUAL QA: PASS (no unexplained single-frame jump above 3.5%)')
+          PY
+
   independent-quality-checks:
     name: Quality check / ${{ matrix.task }}
     runs-on: ubuntu-latest
