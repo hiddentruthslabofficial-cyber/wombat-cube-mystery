@@ -455,7 +455,7 @@ export function camAt(rt: number): Cam {
     fwd.copy(anchor).sub(p).normalize();
     // Moving the camera away from a head should not enlarge the subject in frame.
     const baseFov = fovS / ws;
-    fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * preClearDistance / clearDistance) / D2R * ws;
+    fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * clearDistance / preClearDistance) / D2R * ws;
   }
   const F = {fov: fovS / ws, anchor};
   const l = p.clone().addScaledVector(fwd, 10);
