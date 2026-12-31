@@ -35,7 +35,7 @@ jobs:
           cache-dependency-path: animated-shorts-kit/code/package-lock.json
       - run: npm ci
       - name: Typecheck scene code
-        run: npm run typecheck:cinematic
+        run: npm run check:all-stories
 
   story-beat-audit:
     runs-on: ubuntu-latest
@@ -110,7 +110,7 @@ jobs:
         run: npm run typecheck:cinematic
 
       - name: Cinematic scene and camera gates
-        run: npm run check:cinematic
+        run: npm run check:all-stories
 
       - name: Verify generated production timeline
         run: npm run check:voice-timeline
@@ -189,7 +189,7 @@ jobs:
           TASK: ${{ matrix.task }}
         run: |
           case "$TASK" in
-            typescript) npm run typecheck:cinematic ;;
+            typescript) npm run check:all-stories ;;
             voice-tool-syntax) python3 -m py_compile src/engine/tools/generate_voice.py ;;
             analysis-tool-syntax) python3 -m py_compile src/engine/tools/analyze_video.py ;;
             sheet-tool-syntax) python3 -m py_compile src/engine/tools/sheet.py ;;
