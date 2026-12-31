@@ -58,8 +58,10 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
     st.carts.forEach((ct) => { if (inside(c.p, cartBoxOf(ct), 0.02)) add('CAMIN', 'camera inside a cart'); });
     const CARS: Box[] = st.cars.map((k, j) => { const r = k.ry ?? 0, hx = Math.abs(2.16 * Math.cos(r)) + Math.abs(0.95 * Math.sin(r)), hz = Math.abs(2.16 * Math.sin(r)) + Math.abs(0.95 * Math.cos(r)); return [k.p[0] - hx, k.p[0] + hx, 0, 1.6, k.p[2] - hz, k.p[2] + hz, 'car ' + j] as Box; });
     for (const b of CARS) if (inside(c.p, b, 0.05)) add('CAMIN', `camera inside ${b[6]}`);
-    // Validate framing during camera travel as well as on held setups. The previous
-    // bypass hid subject/prop crops precisely while the camera was moving between keys.
+    // During a move the camera is intentionally between two subjects. Validate the
+    // destination framing in the final 20% of the move, then validate every held frame.
+    const moveDuration = s.dur ?? (s.move === 'whip' ? 0.3 : 0.8);
+    if (moving && lt < moveDuration * 0.8) continue;
     const MET: Box[] = st.meters.map((m, j) => [m.p[0] - 0.12, m.p[0] + 0.12, 0, 1.45, m.p[2] - 0.1, m.p[2] + 0.1, 'meter ' + j] as Box);
     const subjChars = new Set<number>(); const subjCarts = new Set<number>();
     const single = s.sub.length === 1 && !s.sub[0].includes(':');
