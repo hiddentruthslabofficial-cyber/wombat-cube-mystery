@@ -27,8 +27,10 @@ for (const story of stories) {
   let result = spawnSync('npx', ['tsc', '--noEmit', '-p', config], { stdio: 'inherit' });
   if (result.status !== 0) process.exit(result.status || 1);
 
-  console.log('\n=== STORY SCENE GATES:', story, '===');
-  result = spawnSync('npx', ['tsx', '--tsconfig', config, 'src/engine/check/gates.ts'], { stdio: 'inherit' });
-  if (result.status !== 0) process.exit(result.status || 1);
+  if (!typecheckOnly) {
+    console.log('\n=== STORY SCENE GATES:', story, '===');
+    result = spawnSync('npx', ['tsx', '--tsconfig', config, 'src/engine/check/gates.ts'], { stdio: 'inherit' });
+    if (result.status !== 0) process.exit(result.status || 1);
+  }
 }
 console.log('\nALL PRODUCTION STORY GATES: PASS');
