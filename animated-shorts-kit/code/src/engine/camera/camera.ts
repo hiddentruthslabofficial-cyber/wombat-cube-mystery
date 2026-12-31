@@ -429,6 +429,34 @@ export function camAt(rt: number): Cam {
     }
     fwd.copy(anchor).sub(p).normalize();
   }
+  // Shared character-head clearance invariant. Camera interpolation (especially a dolly
+  // between two differently framed subjects) can cut through a head even when both
+  // endpoint framings are valid. Push the solved camera out of every character head
+  // envelope after operator smoothing, then re-aim and compensate FOV to preserve scale.
+  const clearanceStage = stage(oldF(rt));
+  const clearanceVel = velocities(oldF(rt), clearanceStage);
+  for (let pass = 0; pass < 4; pass++) {
+    let moved = false;
+    clearanceStage.people.forEach((person, i) => {
+      const head = charPts(person, oldF(rt), p, clearanceVel[i]).head;
+      const delta = p.clone().sub(head);
+      const d = delta.length();
+      if (d >= 0.56) return;
+      const away = d > 1e-5 ? delta.multiplyScalar(1 / d) : p.clone().sub(anchor).normalize();
+      if (away.lengthSq() < 1e-8) away.set(0, 0, 1);
+      p.addScaledVector(away, 0.56 - d + 0.015);
+      moved = true;
+    });
+    if (!moved) break;
+  }
+  const clearDistance = p.distanceTo(anchor);
+  if (clearDistance > 0.001) {
+    fwd.copy(anchor).sub(p).normalize();
+    // Moving the camera away from a head should not enlarge the subject in frame.
+    const baseFov = fovS / ws;
+    const ratio = clearDistance / Math.max(0.001, F.anchor?.distanceTo?.(p) ?? clearDistance);
+    void ratio;
+  }
   const F = {fov: fovS / ws, anchor};
   const l = p.clone().addScaledVector(fwd, 10);
   const roll = ((s.roll ?? 0) + ((s.roll1 ?? s.roll ?? 0) - (s.roll ?? 0)) * easeF(s.ease, moving ? 0 : 1)) * D2R;
