@@ -154,6 +154,9 @@ jobs:
               raise SystemExit('Missing full-rate motion QA report; refusing release.')
           failures = []
           for line in report.read_text().splitlines():
+              if 'FREEZE' in line:
+                  failures.append('Unintended full-frame freeze lasting at least 1 second: ' + line)
+                  continue
               if 'POP' not in line:
                   continue
               match = re.search(r'([0-9]+(?:\.[0-9]+)?)% of the frame jumped', line)
