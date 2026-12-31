@@ -435,6 +435,7 @@ export function camAt(rt: number): Cam {
   // envelope after operator smoothing, then re-aim and compensate FOV to preserve scale.
   const clearanceStage = stage(oldF(rt));
   const clearanceVel = velocities(oldF(rt), clearanceStage);
+  const preClearDistance = p.distanceTo(anchor);
   for (let pass = 0; pass < 4; pass++) {
     let moved = false;
     clearanceStage.people.forEach((person, i) => {
@@ -450,12 +451,11 @@ export function camAt(rt: number): Cam {
     if (!moved) break;
   }
   const clearDistance = p.distanceTo(anchor);
-  if (clearDistance > 0.001) {
+  if (clearDistance > 0.001 && preClearDistance > 0.001) {
     fwd.copy(anchor).sub(p).normalize();
     // Moving the camera away from a head should not enlarge the subject in frame.
     const baseFov = fovS / ws;
-    const ratio = clearDistance / Math.max(0.001, F.anchor?.distanceTo?.(p) ?? clearDistance);
-    void ratio;
+    fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * preClearDistance / clearDistance) / D2R * ws;
   }
   const F = {fov: fovS / ws, anchor};
   const l = p.clone().addScaledVector(fwd, 10);
