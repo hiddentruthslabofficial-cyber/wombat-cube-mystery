@@ -33,7 +33,7 @@ export const TAKES:Take[]=[
   K(R.rescue+5.0,'youngman','MS',-90,5,36,{move:'arc',lead:0.12,dur:0.62,push:1.04}),
   K(R.rescue+6.0,['youngman','shopper'],'MS',-72,8,42,{move:'arc',lead:0.12,dur:0.62,push:1.02})]},
  {name:'reveal',why:'Cut between the raised phone, the woman realizing what she lost, and their shared reaction.',keys:[
-  K(R.reveal,'youngman','MS',-72,5,38,{push:1.05,track:5}),
+  K(R.reveal,'youngman','FS',-72,8,46,{push:1.0,track:5}),
   K(R.reveal+1.0,'shopper','FS',0,8,46,{move:'dolly',lead:0.12,dur:0.62,push:1.08}),
   K(R.reveal+2.0,['youngman','shopper'],'FS',0,8,48,{move:'arc',lead:0.14,dur:0.68,push:1.05}),
   K(R.reveal+3.0,'youngman','MS',-18,8,48,{move:'dolly',lead:0.12,dur:0.62,push:1.0,track:4}),
