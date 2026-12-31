@@ -44,7 +44,7 @@ export const TAKES:Take[]=[
   K(R.payoff+0.9,'shopper','MS',-28,9,48,{move:'arc',lead:0.1,dur:0.62,push:1.02,track:4}),
   K(R.payoff+1.8,'youngman','MS',28,8,46,{move:'dolly',lead:0.1,dur:0.62,push:1.02,track:4}),
   K(R.payoff+2.7,['youngman','shopper'],'FS',90,10,54,{move:'arc',lead:0.12,dur:0.68,push:1.0}),
-  K(R.payoff+3.6,'shopper','MS',-90,12,56,{move:'dolly',lead:0.1,dur:0.62,push:1.02}),
+  K(R.payoff+3.6,'shopper','MS',-90,12,40,{move:'dolly',lead:0.1,dur:0.62,push:1.02}),
   K(R.payoff+4.5,'prop:phone','WS',-12,42,54,{move:'dolly',lead:0.1,dur:0.55,push:1.0,track:2}),
   K(R.payoff+5.4,'youngman','MS',-35,9,46,{move:'arc',lead:0.1,dur:0.62,push:1.02}),
   K(R.payoff+6.3,'shopper','MS',35,9,46,{move:'arc',lead:0.1,dur:0.62,push:1.02}),
