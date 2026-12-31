@@ -13,7 +13,8 @@
     "preview": "npm run preview:cinematic",
     "analyze:video": "python3 src/engine/tools/analyze_video.py",
     "check:voice-timeline": "node src/engine/check/voice-timeline-guard.cjs",
-    "check:all-stories": "node src/engine/check/all-stories.cjs"
+    "check:all-stories": "node src/engine/check/all-stories.cjs",
+    "typecheck:all-stories": "node src/engine/check/all-stories.cjs --typecheck-only"
   },
   "dependencies": {
     "@react-three/fiber": "^8.18.0",
