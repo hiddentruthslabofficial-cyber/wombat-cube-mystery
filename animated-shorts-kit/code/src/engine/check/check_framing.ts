@@ -154,10 +154,32 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
       const cx = (bb[0] + bb[1]) / 2; if (Math.abs(cx - (s.sx ?? 0)) > 0.35) add('OFFC', `subject box centre x=${cx.toFixed(2)}`); }
   }
   // a moving person crossing in front of the subject is a wipe: fine if it lasts < 5 frames (~0.17 s); longer = OCCL
-  const runs = new Map<string, Issue[]>(); for (const i of out.filter((x) => x.kind === 'OCCLP')) { const k = i.key + i.msg; if (!runs.has(k)) runs.set(k, []); runs.get(k)!.push(i); }
-  const keep = new Set<Issue>();
-  for (const l of runs.values()) { let a = 0; for (let b = 1; b <= l.length; b++) if (b === l.length || l[b].f - l[b - 1].f > step) { if ((l[b - 1].f - l[a].f) / step + 1 >= 5) for (let q = a; q < b; q++) keep.add(l[q]); a = b; } }
-  return out.filter((x) => x.kind !== 'OCCLP' || keep.has(x)).map((x) => (x.kind === 'OCCLP' ? {...x, kind: 'OCCL'} : x));
+  const keepRuns = (kind: string) => {
+    const runs = new Map<string, Issue[]>();
+    for (const issue of out.filter((x) => x.kind === kind)) {
+      const k = issue.key + issue.msg;
+      if (!runs.has(k)) runs.set(k, []);
+      runs.get(k)!.push(issue);
+    }
+    const keep = new Set<Issue>();
+    for (const line of runs.values()) {
+      let a = 0;
+      for (let b = 1; b <= line.length; b++) {
+        if (b === line.length || line[b].f - line[b - 1].f > step) {
+          if ((line[b - 1].f - line[a].f) / step + 1 >= 5) for (let q = a; q < b; q++) keep.add(line[q]);
+          a = b;
+        }
+      }
+    }
+    return keep;
+  };
+  const keepOcc = keepRuns('OCCLP');
+  // A brief foreground crossing is a natural wipe, not a persistent block.
+  // Apply the same >=5 sampled-frame persistence rule used for passing-person occlusion.
+  const keepFg = keepRuns('FGBLOCK');
+  return out.filter((x) => x.kind !== 'OCCLP' || keepOcc.has(x))
+    .filter((x) => x.kind !== 'FGBLOCK' || keepFg.has(x))
+    .map((x) => (x.kind === 'OCCLP' ? {...x, kind: 'OCCL'} : x));
 }
 
 /** camera smoothness per setup, same metric as the reference study (tools/refjit.py): image motion of the static world at
