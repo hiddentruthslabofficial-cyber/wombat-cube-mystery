@@ -594,6 +594,34 @@ export function camAt(rt: number): Cam {
         }
       }
     }
+    // Final composition pass: obstacle/head-clearance and actor-occlusion corrections
+    // can move the camera after the authored solve. Re-fit the actual projected rig
+    // after those shared corrections so face size and articulated soles remain valid
+    // for every story, not just the original camera angle.
+    const compositionCam = cameraFor(p);
+    const compositionPoints: THREE.Vector3[] = [];
+    let measuredHeadWidth = 0;
+    for (const targetIndex of actorSubjects) {
+      const targetPts = charPts(clearanceStage.people[targetIndex], oldF(rt), p, clearanceVel[targetIndex]);
+      const project = (point: THREE.Vector3) => point.clone().project(compositionCam);
+      const cheeks = [project(targetPts.cheekL), project(targetPts.cheekR)];
+      if (actorSubjects.length === 1 && SINGLE[s.size]) measuredHeadWidth = Math.abs(cheeks[1].x - cheeks[0].x) / 2;
+      compositionPoints.push(targetPts.top, targetPts.chin, targetPts.cheekL, targetPts.cheekR, targetPts.eyes, targetPts.mouth);
+      if (s.size === 'FS' || s.size === 'WS' || s.size === 'EWS') compositionPoints.push(targetPts.footL, targetPts.footR);
+    }
+    const maxExtent = compositionPoints.reduce((m, point) => {
+      const projected = point.clone().project(compositionCam);
+      return Math.max(m, Math.abs(projected.x), Math.abs(projected.y));
+    }, 0);
+    const safeScale = maxExtent > 1e-6 ? 0.97 / maxExtent : 1;
+    const desiredScale = actorSubjects.length === 1 && SINGLE[s.size] && measuredHeadWidth > 1e-6
+      ? Math.min(1.35, SINGLE[s.size]![0] / measuredHeadWidth)
+      : 1;
+    const compositionScale = Math.min(desiredScale, safeScale);
+    if (Math.abs(compositionScale - 1) > 1e-4) {
+      const baseFov = fovS / ws;
+      fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) / compositionScale) / D2R * ws;
+    }
   }
   const F = {fov: fovS / ws, anchor};
   const l = p.clone().addScaledVector(fwd, 10);
