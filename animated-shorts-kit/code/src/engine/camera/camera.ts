@@ -265,11 +265,19 @@ function frameAt(s: Setup, rt: number, u: number, lt: number, shot: string) {
   const k = (1 + Math.min(0.2, ((s.push ?? 1.05) - 1) * (s.sub[0].startsWith('arms:') ? 1 : CREEP)) * e) * ks;   // gesture framings keep their padding
   const B = basis(az, el);
   const smp0 = sampleAt(s.sub, s.size, oldF(rt), V(0, 0, 0)), guess0 = smp0.pts.length ? smp0.anchor : null;
-  const smp = smoothed(s, rt, shot, guess0 ? guess0.clone().addScaledVector(B.fwd, -3) : V(0, 1, 12));
+  let camGuess = guess0 ? guess0.clone().addScaledVector(B.fwd, -3) : V(0, 1, 12);
+  let smp = smoothed(s, rt, shot, camGuess);
   const arms = s.sub.length === 1 && s.sub[0].startsWith('arms:');
   const single = smp.nChar === 1 && s.sub.length === 1 && !arms;
   const r = arms ? rectArms(s.size, k, s.sx ?? 0, s.sy ?? 0) : rectFor(s.size, single, k, s.sx ?? 0, s.sy ?? 0);
-  const {C} = solveFit(smp.pts, smp.anchor, B, fov, r, single && !!SINGLE[s.size]);
+  // Character facing is camera-relative. Solve, then resample the rig from the
+  // solved camera and solve once more so framing and the rendered pose use the
+  // same camera state (avoids a one-pass yaw/width/sole mismatch).
+  let C = solveFit(smp.pts, smp.anchor, B, fov, r, single && !!SINGLE[s.size]).C;
+  for (let iteration = 0; iteration < 3; iteration++) {
+    smp = smoothed(s, rt, shot, C);
+    C = solveFit(smp.pts, smp.anchor, B, fov, r, single && !!SINGLE[s.size]).C;
+  }
   return {C, B, fov, anchor: smp.anchor, el, az};
 }
 const cache = new Map<string, ReturnType<typeof frameAt>>();
