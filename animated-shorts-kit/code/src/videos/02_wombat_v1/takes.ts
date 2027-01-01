@@ -19,10 +19,10 @@ export const TAKES:Take[]=[
  {name:'pressure',why:'Alternate the moving phone, his reaction, and the two-character geography as the phone skids.',keys:[
   K(R.pressure,'youngman','MS',0,6,60,{push:1.04,track:7}),
   K(R.pressure+0.9,'prop:phone','WS',-72,48,50,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
-  K(R.pressure+1.8,'youngman','MS',-18,4,56,{move:'arc',lead:0.12,dur:0.6,push:1.08}),
+  K(R.pressure+1.8,'youngman','MS',-18,4,56,{move:'arc',lead:0.12,dur:0.6,push:1.08,sy:-0.10}),
   K(R.pressure+2.7,['youngman','shopper'],'WS',0,10,60,{move:'arc',lead:0.12,dur:0.62,push:1.02,pan:true}),
   K(R.pressure+3.6,'prop:phone','EWS',0,48,56,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
-  K(R.pressure+4.5,'youngman','FS',12,4,58,{move:'whip',lead:0.1,dur:0.38,push:1.02,smooth:2}),
+  K(R.pressure+4.5,'youngman','FS',12,4,58,{move:'whip',lead:0.1,dur:0.38,push:1.02,smooth:2,sy:0.06}),
   K(R.pressure+5.4,'youngman','MS',-20,6,40,{move:'arc',lead:0.12,dur:0.6,push:1.04})]},
  {name:'rescue',why:'Keep the pickup on the open sidewalk side; alternate hands, phone, and the two-character reaction without losing spatial continuity.',keys:[
   K(R.rescue,'youngman','FS',-90,7,42,{push:1.0,track:5}),
@@ -45,7 +45,7 @@ export const TAKES:Take[]=[
   K(R.payoff+1.8,'youngman','MS',28,8,46,{move:'dolly',lead:0.1,dur:0.62,push:1.02,track:4}),
   K(R.payoff+2.7,['youngman','shopper'],'WS',90,10,42,{move:'arc',lead:0.12,dur:0.68,push:1.0}),
   K(R.payoff+3.6,'shopper','WS',-90,12,40,{move:'dolly',lead:0.1,dur:0.62,push:1.02}),
-  K(R.payoff+4.5,'prop:phone','WS',-12,42,54,{move:'dolly',lead:0.1,dur:0.55,push:1.0,track:2,sx:-0.78}),
+  K(R.payoff+4.5,'shopper','MS',-12,9,44,{move:'dolly',lead:0.1,dur:0.55,push:1.0,track:4}),
   K(R.payoff+5.4,'youngman','WS',-35,9,46,{move:'arc',lead:0.1,dur:0.62,push:1.02}),
   K(R.payoff+6.3,'shopper','MS',35,9,46,{move:'arc',lead:0.1,dur:0.62,push:1.02}),
   K(R.payoff+7.2,['youngman','shopper'],'WS',90,12,42,{move:'pullpush',lead:0.12,dur:0.72,push:0.98}),
