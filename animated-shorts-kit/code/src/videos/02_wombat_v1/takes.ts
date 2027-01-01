@@ -52,7 +52,7 @@ export const TAKES:Take[]=[
   K(R.payoff+8.1,'shopper','MS',-20,9,44,{move:'dolly',lead:0.1,dur:0.62,push:1.02}),
     K(R.payoff+9.0,'youngman','MS',24,8,44,{move:'arc',lead:0.1,dur:0.62,push:1.02}),
     K(R.payoff+9.9,['youngman','shopper'],'WS',0,10,42,{move:'pullpush',lead:0.12,dur:0.72,push:0.98}),
-    K(E-1.0,['youngman','shopper'],'WS',0,8,42,{move:'dolly',lead:0.06,dur:0.95,push:0.98})
+    K(E-1.0,['youngman','shopper'],'WS',0,8,50,{move:'dolly',lead:0.06,dur:0.95,push:0.98})
  ]}
 ];
 export const KICKS:Kick[]=[];
