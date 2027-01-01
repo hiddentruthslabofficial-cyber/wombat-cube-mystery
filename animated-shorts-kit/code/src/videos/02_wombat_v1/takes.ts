@@ -22,7 +22,7 @@ export const TAKES:Take[]=[
   K(R.pressure+1.8,'youngman','MS',-18,4,56,{move:'arc',lead:0.12,dur:0.6,push:1.08,sy:-0.10}),
   K(R.pressure+2.7,['youngman','shopper'],'WS',0,10,60,{move:'arc',lead:0.12,dur:0.62,push:1.02,pan:true}),
   K(R.pressure+3.6,'prop:phone','EWS',0,48,56,{move:'dolly',lead:0.1,dur:0.52,push:1.0,track:2}),
-  K(R.pressure+4.5,'youngman','FS',12,4,58,{move:'whip',lead:0.1,dur:0.38,push:1.02,smooth:2,sy:0.06}),
+  K(R.pressure+4.5,'youngman','FS',12,4,58,{move:'whip',lead:0.1,dur:0.38,push:1.02,smooth:2}),
   K(R.pressure+5.4,'youngman','MS',-20,6,40,{move:'arc',lead:0.12,dur:0.6,push:1.04})]},
  {name:'rescue',why:'Keep the pickup on the open sidewalk side; alternate hands, phone, and the two-character reaction without losing spatial continuity.',keys:[
   K(R.rescue,'youngman','FS',-90,7,42,{push:1.0,track:5}),
