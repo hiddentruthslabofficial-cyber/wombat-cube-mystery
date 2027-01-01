@@ -8,7 +8,7 @@
 //   CROP      the subject's face cut by the frame (unless the setup is marked ecu)
 //   OCCL      the subject hidden behind set geometry / a car / a person for >= 5 frames
 //   FGBLOCK   a non-subject in the foreground covering the subject
-// Soft warnings (printed, never block): EDGE, OFFC, SIZE, HANDS, FEET, HEADROOM, CAPT, SIGN, MISS
+// Soft warnings (printed, never block): EDGE, SIGN
 import * as THREE from 'three';
 import {TOTAL} from '../core/clock';
 import {stage, velocities} from '../core/staging';
@@ -19,7 +19,8 @@ import {GATE_WAIVERS} from '@story/solids';
 import {AUDIO} from '@story/set';
 import {END_REAL, SHOT_REAL, SHOT_START, OLD_TOTAL, WORDS} from '@story/timeline';
 
-const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK'];
+const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK',
+  'FEET', 'HEADROOM', 'OFFC', 'SIZE', 'HANDS', 'CAPT', 'MISS'];
 // A clean geometry check is not proof that a finished Short exists. Block template stories
 // from being reported as production-ready until narration, real duration and story beats exist.
 const productionIssues: string[] = [];

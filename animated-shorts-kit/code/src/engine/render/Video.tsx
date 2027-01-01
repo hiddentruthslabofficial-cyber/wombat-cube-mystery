@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import {LOOK_LIGHT, LOOK_SKY, type Tod} from '../look/look';
 import {TOD} from '@story/look';
 import {TOTAL, warp} from '../core/clock';
-import {stage, velocities} from '../core/staging';
+import {stage, velocities, locomotionAt} from '../core/staging';
 import {camAt, applyCam, flashAt, Cam} from '../camera/camera';
 import {Character} from '../chars/rig';
 import {WORDS, CAPS} from '@story/timeline';
@@ -56,7 +56,7 @@ export const Video: React.FC = () => {
         <Rig c={cc} />
         <Lights at={cc.anchor} tod={tod} />
         <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
-        {st.people.map((p,i)=><Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}
+        {st.people.map((p,i)=><Character key={i} c={p} f={f} cam={cam} vel={vel[i]} motion={locomotionAt(p.who, f)} />)}
         <SetAfter d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
       </ThreeCanvas>
       <AbsoluteFill style={{pointerEvents:'none',background:'radial-gradient(ellipse at center, transparent 54%, rgba(8,13,24,0.30) 100%), linear-gradient(180deg, rgba(255,190,120,0.10), rgba(20,35,60,0.08))',mixBlendMode:'soft-light'}} />

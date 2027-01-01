@@ -75,7 +75,7 @@ function blend(a: Pose, b: Pose, k: number): Pose {
   return o;
 }
 
-type Ctx = {f: number; t: number; lf: number; s: number; view: View; pace: number; dir: number; pointUp: boolean; scale: number};
+type Ctx = {f: number; t: number; lf: number; s: number; view: View; pace: number; dir: number; pointUp: boolean; scale: number; gaitDistance?: number; gaitSpeed?: number};
 const blinkAt = (f: number, s: number) => {
   const per = 78 + Math.floor(hash(s * 3.1) * 64), ph = (f + Math.floor(hash(s + 9) * per)) % per, cyc = Math.floor((f + Math.floor(hash(s + 9) * per)) / per);
   return ph < 3 || (hash(cyc * 1.7 + s) > 0.65 && ph >= 6 && ph < 8);
@@ -106,7 +106,9 @@ function idle(c: Ctx): Pose {
   return p;
 }
 function walk(c: Ctx, amp = 1, pace = c.pace): Pose {
-  const p = idle(c), ph = TAU * pace * c.t + c.s * 2;
+  const p = idle(c);
+  const stride = 0.5 * c.scale * (c.pace / Math.max(0.01, pace));
+  const ph = c.gaitDistance === undefined ? TAU * pace * c.t + c.s * 2 : TAU * c.gaitDistance / Math.max(0.18, stride) + c.s * 2;
   p.look = 0;
   if (c.view === 'side') {
     p.lR = legSide(ph, 0.44 * amp); p.lL = legSide(ph + Math.PI, 0.44 * amp);
@@ -129,7 +131,7 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
   idle,
   walk: (c) => walk(c),
   run: (c) => {
-    const p = walk(c, 1.35, c.pace * 1.65), ph = TAU * c.pace * 1.65 * c.t + c.s * 2;
+    const p = walk(c, 1.35, c.pace * 1.65), ph = c.gaitDistance === undefined ? TAU * c.pace * 1.65 * c.t + c.s * 2 : TAU * c.gaitDistance / Math.max(0.18, 0.5 * c.scale / 1.65) + c.s * 2;
     p.lean = c.view === 'side' ? 0.22 : 0.12;
     // Keep the arms in opposition to the legs, rather than holding them
     // forward/backward throughout the run. Preserve the view-specific walk swing.
@@ -326,13 +328,30 @@ function viseme(f: number, s: number): Vis {
   if (Math.floor((f + s * 11) / 3) % 6 === 5) return 'M';
   return h < 0.12 ? 'M' : h < 0.55 ? 'A' : h < 0.8 ? 'E' : 'O';
 }
-export function computePose(c: PersonP, f: number, view: View, dir: number, cam?: THREE.Vector3): Pose {
+export type LocomotionInput = {distance: number; speed: number};
+export function computePose(c: PersonP, f: number, view: View, dir: number, cam?: THREE.Vector3, motion?: LocomotionInput | null): Pose {
   const L = LOOKS[c.who], s = c.seed ?? (c.who.length * 1.37 + c.p[0] * 3.1 + c.p[2] * 1.7);
-  const ctx: Ctx = {f, t: f / 30, lf: c.lf ?? f, s, view, pace: c.pace ?? 1.45, dir, pointUp: !!c.pointUp, scale: L.scale ?? 1};
+  const ctx: Ctx = {f, t: f / 30, lf: c.lf ?? f, s, view, pace: c.pace ?? 1.45, dir, pointUp: !!c.pointUp, scale: L.scale ?? 1,
+    gaitDistance: motion?.distance, gaitSpeed: motion?.speed};
   let p = ACTS[c.act ?? 'idle'](ctx); p.expr = c.expr ?? 'neutral';
   if (c.from && (c.k ?? 1) < 1) {
     const q = ACTS[c.from.act]({...ctx, lf: 999}); q.expr = c.from.expr ?? p.expr;
     p = blend(q, p, sm(c.k ?? 1));
+  }
+  if (motion && !c.sit) {
+    const weight = sm(cl((motion.speed - 0.04) / 0.14));
+    const action = c.act ?? 'idle';
+    const movingAction = action === 'walk' || action === 'run' || action === 'tiredWalk' || action === 'push' || action === 'pull';
+    if (movingAction) {
+      // A walk/run action cannot keep cycling when its world path has stopped.
+      p = blend(ACTS.idle(ctx), p, weight);
+    } else if (action !== 'stumble' && action !== 'slide' && action !== 'bounce') {
+      // Keep deliberate upper-body acting while the shared lower body follows actual travel.
+      const gait = ACTS.walk(ctx);
+      const mixLeg = (a: Leg, b: Leg): Leg => a.map((v, i) => lerp(v, b[i], weight)) as Leg;
+      p.lL = mixLeg(p.lL, gait.lL);
+      p.lR = mixLeg(p.lR, gait.lR);
+    }
   }
   if (c.talk) { p.vis = viseme(f, s); p.hd += 0.03 * Math.sin(f * 0.37 + s); p.hy += 0.005 * Math.abs(Math.sin(f * 0.5 + s)); p.brow += 0.012 * Math.pow(pos(Math.sin(f * 0.21 + s)), 3); }
   if (c.hold && cam) applyGrip(p, c, view, dir, cam, L.scale ?? 1);
@@ -387,7 +406,7 @@ const ZT: Record<View, {lL: number; lR: number; body: number; aL: number; aR: nu
   back: {lL: 0, lR: 0.0004, body: 0.012, aL: 0.003, aR: 0.006, head: 0.036},
 };
 
-export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel?: THREE.Vector3 | null}> = ({c, f, cam, vel}) => {
+export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel?: THREE.Vector3 | null; motion?: LocomotionInput | null}> = ({c, f, cam, vel, motion}) => {
   const L = LOOKS[c.who], S = L.scale ?? 1, hk = (L.headK ?? 1) * STICKMAN_HEAD_K, big = !!L.bigArms;
   const yaw = Math.atan2(cam.x - c.p[0], cam.z - c.p[2]);
   // ---- view from motion relative to the camera: across = side view (facing the way it moves), toward = front, away = back
@@ -399,7 +418,7 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
     if (c.dir === undefined) dir = vx >= 0 ? 1 : -1;
   }
   if (view !== 'side' && c.dir === undefined) dir = 1;
-  const p = computePose(c, f, view, dir, cam);
+  const p = computePose(c, f, view, dir, cam, motion);
   const side = view === 'side', back = view === 'back', sg = side ? 1 : -1, Z = ZT[view];
   // ---- textures (cached)
   const thigh = limbTex('leg', SK.T), shin = limbTex('shin', SK.S),   /* SHAPE: tapered lower segments */ foot = footTex(side ? 'side' : 'front', L.shoe ?? '#2a1d1a', L.outfit === 'dress');

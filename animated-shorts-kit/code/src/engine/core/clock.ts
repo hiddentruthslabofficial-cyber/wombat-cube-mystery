@@ -41,4 +41,4 @@ export const T = (shot: string, word: string, n = 1) => {
   for (const w of WORDS_REAL) if (w[1] >= a - 0.01 && w[1] < b - 0.01 && norm(w[0]) === norm(word) && ++k === n) return w[1];
   throw new Error(`word ${word}#${n} not in shot ${shot}`);
 };
-export {SHOT_REAL, END_REAL, warp};
+export {OLD_TOTAL, SHOT_REAL, END_REAL, warp};

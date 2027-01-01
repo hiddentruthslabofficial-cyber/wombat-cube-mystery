@@ -11,7 +11,7 @@ import * as THREE from 'three';
 export const ASPECT = 9 / 16;
 const D2R = Math.PI / 180;
 import {shotAt, cl, type V3, TOTAL, oldF, realOf, span, shotEndReal, T, SHOT_REAL, END_REAL} from '../core/clock';
-import {stage, velocities} from '../core/staging';
+import {stage, velocities, locomotionAt} from '../core/staging';
 import {computePose, PersonP} from '../chars/rig';
 import {SK, LOOKS, CART_K} from '../chars/charparts';
 import {TAKES, PROPS, KICKS, WHIPS, FLASHES} from '@story/takes';
@@ -42,7 +42,7 @@ export function viewOf(c: PersonP, cam: THREE.Vector3, vel?: THREE.Vector3 | nul
 export function charPts(c: PersonP, f: number, cam: THREE.Vector3, vel?: THREE.Vector3 | null): CharPts {
   const L = LOOKS[c.who], S = L.scale ?? 1, hk = L.headK ?? 1;
   const {yaw, view, dir} = viewOf(c, cam, vel);
-  const p = computePose(c, f, view, dir, cam), side = view === 'side', sg = side ? 1 : -1;
+  const p = computePose(c, f, view, dir, cam, locomotionAt(c.who, f)), side = view === 'side', sg = side ? 1 : -1;
   const drop = (l: number[]) => SK.T * (1 - l[3]) * Math.cos(l[0]) + SK.S * Math.cos(l[0] + l[1]) + SK.FH;
   const hipY = Math.max(drop(p.lL), drop(p.lR)) + p.y, tr = -p.lean + p.tilt;
   const rot = (x: number, y: number, a: number): [number, number] => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
@@ -64,11 +64,21 @@ export function charPts(c: PersonP, f: number, cam: THREE.Vector3, vel?: THREE.V
   const hR = arm(p.aR, 1, shx[1], p.stR), hL = arm(p.aL, sg, shx[0], p.stL);
   const right = V(Math.cos(yaw), 0, -Math.sin(yaw)), sx = dir * S / Math.sqrt(p.sq), sy = S * p.sq;
   const W = (q: [number, number]) => V(c.p[0], c.p[1], c.p[2]).addScaledVector(right, q[0] * sx).add(V(0, q[1] * sy, 0));
+  // These are FK sole-contact points, not the character root. Include both articulated feet.
+  const sole = (l: number[], sideSign: number, hipX: number) => {
+    const angle1 = sideSign * l[0], angle2 = sideSign * (l[0] + l[1]);
+    const localX = hipX + SK.T * (1 - l[3]) * Math.sin(angle1) + SK.S * Math.sin(angle2);
+    const localY = hipY - drop(l);
+    return V(c.p[0], c.p[1] + localY * sy, c.p[2]).addScaledVector(right, localX * sx);
+  };
+  const hipX = side ? [-0.012, 0.012] : [-SK.HX, SK.HX];
+  const footL = sole(p.lL, sg, hipX[0]), footR = sole(p.lR, 1, hipX[1]);
+  const feet = footL.clone().add(footR).multiplyScalar(0.5);
   return {
     head: W(head), top: W(hp(0, topL)), chin: W(hp(0, -ry - 0.01)), cheekL: W(hp(-wHalf, 0)), cheekR: W(hp(wHalf, 0)),
     eyes: W(hp(turn * 0.12 * hk, 0.01)), mouth: W(hp(turn * 0.12 * hk, -0.105 * hk)),
-    shoulders: W(add(to, rot(0, SK.SY, tr))), hips: W(to), feet: V(c.p[0], 0, c.p[2]),
-    footL: W([-0.1, 0]), footR: W([0.1, 0]), handL: W(hL), handR: W(hR), basket: c.basket ? W([hR[0], hR[1] - 0.34]) : undefined, rx: wHalf * S,
+    shoulders: W(add(to, rot(0, SK.SY, tr))), hips: W(to), feet,
+    footL, footR, handL: W(hL), handR: W(hR), basket: c.basket ? W([hR[0], hR[1] - 0.34]) : undefined, rx: wHalf * S,
   };
 }
 

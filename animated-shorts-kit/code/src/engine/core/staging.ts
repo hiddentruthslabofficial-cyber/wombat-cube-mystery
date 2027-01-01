@@ -1,7 +1,7 @@
 // ENGINE core/staging: generic staging helpers (paths, cars on paths, seats, auto gaze, velocities).
 // The story's stage(f) lives in '@story/stage' and uses these.
 import * as THREE from 'three';
-import {shotAt, TOTAL, sm01, type V3} from './clock';
+import {shotAt, OLD_TOTAL, SH, sm01, type V3} from './clock';
 import type {PersonP} from '../chars/rig';
 import {LEG_DROP} from '../chars/charparts';
 import type {CarP, MeterP} from '../kits/downtown/street';
@@ -39,13 +39,63 @@ export function autoGaze(P: PersonP[], Mt: MeterP[]) {
   });
 }
 export type Stage = ReturnType<typeof stage>;
+
+/** Deterministic root-path motion in metres/second and cumulative metres within each shot.
+ *  Locomotion is derived from the actual staged path, never from an independently guessed pace.
+ */
+export type LocomotionState = {distance: number; speed: number};
+type LocomotionSample = LocomotionState | undefined;
+let LOCOMOTION: Map<string, LocomotionSample[]> | null = null;
+function locomotionTracks() {
+  if (LOCOMOTION) return LOCOMOTION;
+  const last = SH[SH.length - 1];
+  const lastFrame = last[1] + shotAt(last[1]).len;
+  const tracks = new Map<string, LocomotionSample[]>();
+  const previous = new Map<string, {x: number; z: number; shot: string; distance: number}>();
+  for (let frame = 0; frame <= lastFrame; frame++) {
+    const shot = shotAt(frame).name;
+    const current = new Set<string>();
+    for (const person of stage(frame).people) {
+      current.add(person.who);
+      const prior = previous.get(person.who);
+      const continuous = !!prior && prior.shot === shot;
+      const step = continuous ? Math.hypot(person.p[0] - prior!.x, person.p[2] - prior!.z) : 0;
+      const distance = continuous ? prior!.distance + step : 0;
+      let track = tracks.get(person.who);
+      if (!track) { track = []; tracks.set(person.who, track); }
+      track[frame] = {distance, speed: step * 30};
+      previous.set(person.who, {x: person.p[0], z: person.p[2], shot, distance});
+    }
+    for (const who of previous.keys()) if (!current.has(who)) previous.delete(who);
+  }
+  LOCOMOTION = tracks;
+  return tracks;
+}
+/** Sample path-based locomotion at an old-timeline frame, including fractional warped frames. */
+export function locomotionAt(who: string, frame: number): LocomotionState | null {
+  const last = SH[SH.length - 1];
+  const lastFrame = last[1] + shotAt(last[1]).len;
+  const f = Math.max(0, Math.min(lastFrame, frame));
+  const lo = Math.floor(f), hi = Math.min(lastFrame, lo + 1), u = f - lo;
+  const track = locomotionTracks().get(who);
+  if (!track) return null;
+  const currentShot = shotAt(f).name;
+  const low = track[lo], high = track[hi];
+  if (shotAt(lo).name !== shotAt(hi).name) {
+    const sample = currentShot === shotAt(lo).name ? low : high;
+    return sample ? {...sample} : null;
+  }
+  if (!low && !high) return null;
+  const a = low ?? high!, b = high ?? low!;
+  return {distance: a.distance + (b.distance - a.distance) * u, speed: a.speed + (b.speed - a.speed) * u};
+}
 /** per-person velocity (m/frame) from the neighbouring frame of the same shot -> walk direction / view choice */
 export function velocities(f: number, st: Stage) {
   // Never infer motion across a cut or from an unrelated actor when the
   // story changes the order of its people array. At a shot end use the
   // previous frame, but only if it belongs to this same shot.
   const name = shotAt(f).name;
-  const next = f + 1 < TOTAL && shotAt(f + 1).name === name;
+  const next = f + 1 < OLD_TOTAL && shotAt(f + 1).name === name;
   const prev = f > 0 && shotAt(f - 1).name === name;
   if (!next && !prev) return st.people.map(() => null);
   const nf = next ? f + 1 : f - 1, o = stage(nf), sgn = next ? 1 : -1;
