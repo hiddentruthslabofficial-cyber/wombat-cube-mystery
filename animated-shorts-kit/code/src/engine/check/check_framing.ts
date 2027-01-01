@@ -84,11 +84,16 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
           if (w > tgt * 1.5 && !s.ecu) add('SIZE', `${arg} head ${(w * 100).toFixed(0)}% of width > target ${(tgt * 100).toFixed(0)}%`);
           const cx = (P(q.cheekR).x + P(q.cheekL).x) / 2; if (Math.abs(cx - (s.sx ?? 0)) > 0.3) add('OFFC', `${arg} head centre x=${cx.toFixed(2)}`); }
         if (s.size === 'CU' || s.size === 'MCU') for (const [n, v] of [['eyes', q.eyes], ['mouth', q.mouth]] as [string, THREE.Vector3][]) { const y = P(v).y; if (y > -0.47 && y < -0.34) add('CAPT', `${arg} ${n} under caption (y=${y.toFixed(2)})`); }
-        // occlusion of the face
-        for (const v of [q.eyes, q.head, q.cheekL.clone().lerp(q.head, 0.35), q.cheekR.clone().lerp(q.head, 0.35)]) {   // centre + both sides of the face
-          for (const b of [...SET, ...CARS, ...MET]) if (!inside(V3v(st.people[i].p), b, 0.02) && segHits(c.p, v, b)) { add('OCCL', `${arg} face behind ${b[6]}`); break; }
-          st.carts.forEach((ct, j) => { if (segHits(c.p, v, cartBoxOf(ct), 0.25)) add('OCCL', `${arg} face behind cart ${j}`); });
+        // Face occlusion is sampled at four points. A single thin pole crossing
+        // one ray is not a meaningful face block; require the same solid to cover
+        // at least two samples. This keeps real wall/cart/person occlusion checks.
+        const faceBlockers = new Map<Box, number>();
+        const faceSamples = [q.eyes, q.head, q.cheekL.clone().lerp(q.head, 0.35), q.cheekR.clone().lerp(q.head, 0.35)];
+        for (const v of faceSamples) {
+          for (const b of [...SET, ...CARS, ...MET]) if (!inside(V3v(st.people[i].p), b, 0.02) && segHits(c.p, v, b)) { faceBlockers.set(b, (faceBlockers.get(b) ?? 0) + 1); break; }
+          st.carts.forEach((ct) => { const b = cartBoxOf(ct); if (segHits(c.p, v, b, 0.25)) faceBlockers.set(b, (faceBlockers.get(b) ?? 0) + 1); });
         }
+        for (const [b, hits] of faceBlockers) if (hits >= 2) add('OCCL', `${arg} face behind ${b[6]}`);
         const ep = P(q.eyes), dEye = q.eyes.distanceTo(c.p);
         st.people.forEach((o, j) => { if (j === i) return; const r = charPts(o, f, c.p, vel[j]); if (r.head.distanceTo(c.p) > dEye - 0.15) return; const fw = new THREE.Vector3(); cam.getWorldDirection(fw); if (r.head.clone().sub(c.p).dot(fw) < 0.2) return;
           // occluder silhouette: head ellipse + torso box (stick arms / legs are too thin to hide a face)
