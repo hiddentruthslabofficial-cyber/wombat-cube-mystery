@@ -356,7 +356,7 @@ export function camAt(rt: number): Cam {
         const baseFov = fovS / ws;
         p.copy(anchor).addScaledVector(direction, limit);
         const ratio = limit / distance;
-        fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) / ratio) / D2R * ws;
+        fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * ratio) / D2R * ws;
       }
     }
   } else {
@@ -424,7 +424,7 @@ export function camAt(rt: number): Cam {
       // Keeping the pre-clearance operator direction here creates parallax drift
       // and can project a centered subject far outside the frame.
       fwd.copy(anchor).sub(p).normalize();
-      fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) / clearanceRatio) / D2R * ws;
+      fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * clearanceRatio) / D2R * ws;
     }
   }
   }
