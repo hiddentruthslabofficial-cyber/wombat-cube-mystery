@@ -274,9 +274,19 @@ function frameAt(s: Setup, rt: number, u: number, lt: number, shot: string) {
   // solved camera and solve once more so framing and the rendered pose use the
   // same camera state (avoids a one-pass yaw/width/sole mismatch).
   let C = solveFit(smp.pts, smp.anchor, B, fov, r, single && !!SINGLE[s.size]).C;
-  for (let iteration = 0; iteration < 3; iteration++) {
+  // The rig's facing/pose is camera-relative. A fixed three-pass solve can stop
+  // immediately after moving the camera, leaving the final camera fitted to the
+  // *previous* pose sample. The renderer and framing gate then project a newly
+  // oriented head/feet through a camera that was never fitted to that pose.
+  // Iterate to convergence (with a bounded cap) so every story gets the same
+  // self-consistent camera/rig solution, rather than relying on shot-specific
+  // framing patches.
+  for (let iteration = 0; iteration < 8; iteration++) {
     smp = smoothed(s, rt, shot, C);
-    C = solveFit(smp.pts, smp.anchor, B, fov, r, single && !!SINGLE[s.size]).C;
+    const next = solveFit(smp.pts, smp.anchor, B, fov, r, single && !!SINGLE[s.size]).C;
+    const change = C.distanceTo(next);
+    C = next;
+    if (change < 1e-4) break;
   }
   return {C, B, fov, anchor: smp.anchor, el, az};
 }
