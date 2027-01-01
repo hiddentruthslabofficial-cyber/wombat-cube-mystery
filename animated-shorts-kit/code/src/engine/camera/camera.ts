@@ -457,6 +457,97 @@ export function camAt(rt: number): Cam {
     const baseFov = fovS / ws;
     fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * clearDistance / preClearDistance) / D2R * ws;
   }
+  // Engine-wide actor-occlusion resolver: authored framing may centre a subject while
+  // another character's head/torso sits directly over the subject's face. The scene gate
+  // detects this, but detection alone leaves every story author to patch individual angles.
+  // When a subject face is blocked, orbit the camera around the same anchor (smallest safe
+  // change first) and keep the same camera distance/FOV. This is shared by every story.
+  const actorSubjects = s.sub
+    .filter((name) => !name.includes(':'))
+    .map((name) => findPerson(clearanceStage, name))
+    .filter((index) => index >= 0);
+  if (actorSubjects.length > 0) {
+    const cameraFor = (position: THREE.Vector3) => {
+      const test = new THREE.PerspectiveCamera(40, ASPECT, 0.05, 80);
+      test.position.copy(position);
+      test.up.set(0, 1, 0);
+      test.lookAt(anchor);
+      test.fov = fovS / ws;
+      test.updateProjectionMatrix();
+      test.updateMatrixWorld(true);
+      return test;
+    };
+    const poseCost = (position: THREE.Vector3) => {
+      for (const solid of SOLIDS) {
+        const [x0, x1, y0, y1, z0, z1] = solid;
+        if (new THREE.Box3(V(x0, y0, z0), V(x1, y1, z1)).containsPoint(position)) {
+          return {blocked: 0, cropped: 0, setBlocked: 1, cost: 1e12};
+        }
+      }
+      const test = cameraFor(position);
+      const forward = new THREE.Vector3(); test.getWorldDirection(forward);
+      let blocked = 0, cropped = 0, setBlocked = 0;
+      for (const targetIndex of actorSubjects) {
+        const target = clearanceStage.people[targetIndex];
+        const targetPts = charPts(target, oldF(rt), position, clearanceVel[targetIndex]);
+        const eye = targetPts.eyes.clone().project(test);
+        for (const point of [targetPts.top, targetPts.chin, targetPts.cheekL, targetPts.cheekR, targetPts.eyes, targetPts.mouth]) {
+          const projected = point.clone().project(test);
+          if (projected.z >= 1 || Math.abs(projected.x) > 0.98 || Math.abs(projected.y) > 0.98) cropped++;
+        }
+        // Match the production framing gate's person silhouette test so the resolver
+        // anticipates the exact face-behind-person failure instead of guessing from distance.
+        for (let otherIndex = 0; otherIndex < clearanceStage.people.length; otherIndex++) {
+          if (otherIndex === targetIndex) continue;
+          const other = clearanceStage.people[otherIndex];
+          const nearer = charPts(other, oldF(rt), position, clearanceVel[otherIndex]);
+          const eyeDistance = targetPts.eyes.distanceTo(position);
+          if (nearer.head.distanceTo(position) > eyeDistance - 0.15) continue;
+          if (nearer.head.clone().sub(position).dot(forward) < 0.2) continue;
+          const hc = nearer.head.clone().project(test), hl = nearer.cheekL.clone().project(test), hr = nearer.cheekR.clone().project(test);
+          const top = nearer.top.clone().project(test), chin = nearer.chin.clone().project(test);
+          const rx = Math.abs(hr.x - hl.x) / 2, ry = Math.max(1e-4, (top.y - chin.y) / 2);
+          const inHead = hc.z < 1 && ((eye.x - hc.x) / Math.max(rx, 1e-4)) ** 2 + ((eye.y - (top.y + chin.y) / 2) / ry) ** 2 < 1;
+          const shoulders = nearer.shoulders.clone().project(test), hips = nearer.hips.clone().project(test), bodyWidth = rx * 0.75;
+          const inBody = shoulders.z < 1 && Math.abs(eye.x - (shoulders.x + hips.x) / 2) < bodyWidth && eye.y < shoulders.y && eye.y > hips.y - 0.05;
+          if (inHead || inBody) blocked++;
+        }
+        // Do not solve a human overlap by moving the shot behind a wall or facade.
+        const segment = targetPts.eyes.clone().sub(position), segmentLength = segment.length();
+        if (segmentLength > 0.08) {
+          const ray = new THREE.Ray(position, segment.clone().normalize());
+          for (const solid of SOLIDS) {
+            const [x0, x1, y0, y1, z0, z1] = solid;
+            const box = new THREE.Box3(V(x0, y0, z0), V(x1, y1, z1));
+            if (box.containsPoint(targetPts.eyes)) continue;
+            const hit = ray.intersectBox(box, new THREE.Vector3());
+            if (hit && hit.distanceTo(position) < segmentLength - 0.08) { setBlocked++; break; }
+          }
+        }
+      }
+      return {blocked, cropped, setBlocked, cost: setBlocked * 1e9 + blocked * 1e6 + cropped * 1e3};
+    };
+    const currentPose = poseCost(p);
+    if (currentPose.blocked > 0 || currentPose.setBlocked > 0) {
+      const delta = p.clone().sub(anchor), horizontal = Math.hypot(delta.x, delta.z);
+      if (horizontal > 0.05) {
+        const baseHeading = Math.atan2(delta.z, delta.x), offsets = [15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90, 105, -105, 120, -120, 135, -135, 150, -150, 165, -165, 180];
+        let bestPosition = p.clone(), bestCost = currentPose.cost;
+        for (const offset of offsets) {
+          const heading = baseHeading + offset * D2R;
+          const candidate = V(anchor.x + Math.cos(heading) * horizontal, p.y, anchor.z + Math.sin(heading) * horizontal);
+          const score = poseCost(candidate);
+          const cost = score.cost + Math.abs(offset) * 0.01;
+          if (cost < bestCost) { bestCost = cost; bestPosition = candidate; }
+          if (score.blocked === 0 && score.cropped === 0 && score.setBlocked === 0) break;
+        }
+        if (bestPosition.distanceToSquared(p) > 1e-8) {
+          p.copy(bestPosition);
+          fwd.copy(anchor).sub(p).normalize();
+        }
+      }
+    }
+  }
   const F = {fov: fovS / ws, anchor};
   const l = p.clone().addScaledVector(fwd, 10);
   const roll = ((s.roll ?? 0) + ((s.roll1 ?? s.roll ?? 0) - (s.roll ?? 0)) * easeF(s.ease, moving ? 0 : 1)) * D2R;
