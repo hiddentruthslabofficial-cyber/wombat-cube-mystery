@@ -225,18 +225,37 @@ export const CUTS = TK.slice(1).map((t) => t.t0);
 export const WHIP_EDITS = TK.flatMap((t) => t.ks.filter((k) => k.s.move === 'whip').map((k) => (k.ts + k.te) / 2));
 /** subject sample smoothed over +-0.2 s (inside the staging beat) -> follows moving subjects without picking up walk bob */
 function smoothed(s: Setup, rt: number, shot: string, cam: THREE.Vector3): Sample {
-  const [a, b] = span(shot), h = Math.max(0, Math.round((s.track ?? 10) / 2)), W = Array.from({length: 2 * h + 1}, (_, j) => h + 1 - Math.abs(j - h)), need = s.sub.length;
+  const [a, b] = span(shot), h = Math.max(0, Math.round((s.track ?? 10) / 2)), W = Array.from({length: 2 * h + 1}, (_, j) => h + 1 - Math.abs(j - h));
   const ok = (q: Sample) => q.pts.length > 0 && q.nChar + countNon(q, s) >= 1;
   let out: Sample | null = null, ws = 0, n0 = -1;
-  W.forEach((w, j) => { const t = cl(rt + (j - h) * (2 / 30), a, b), q = sampleAt(s.sub, s.size, oldF(t), cam);
+  // Smooth the camera's tracking anchor, but never average away a real limb/prop
+  // position. Fit the final frame to the complete sampled motion envelope so a
+  // foot or head cannot leave the frame between the smoothed tracking samples.
+  const envelope: THREE.Vector3[] = [];
+  W.forEach((w, j) => {
+    const t = cl(rt + (j - h) * (2 / 30), a, b), q = sampleAt(s.sub, s.size, oldF(t), cam);
     if (!ok(q)) return;
-    if (!out) { out = {pts: q.pts.map((p) => p.clone().multiplyScalar(w)), anchor: q.anchor.clone().multiplyScalar(w), head: q.head, nChar: q.nChar}; n0 = q.pts.length; ws = w; return; }
+    if (!out) {
+      out = {pts: q.pts.map((p) => p.clone().multiplyScalar(w)), anchor: q.anchor.clone().multiplyScalar(w), head: q.head, nChar: q.nChar};
+      envelope.push(...q.pts.map((p) => p.clone()));
+      n0 = q.pts.length; ws = w; return;
+    }
     if (q.pts.length !== n0) return;
-    q.pts.forEach((p, i) => out!.pts[i].addScaledVector(p, w)); out.anchor.addScaledVector(q.anchor, w); ws += w; });
+    q.pts.forEach((p, i) => {
+      out!.pts[i].addScaledVector(p, w);
+      envelope.push(p.clone());
+    });
+    out.anchor.addScaledVector(q.anchor, w); ws += w;
+  });
   if (!out) {   // subject not in this staging beat (a take travelling into / out of the next beat): nearest time it exists, +-2 s
     for (let d = 1 / 30; d < 2; d += 1 / 30) for (const t of [rt + d, rt - d]) { if (t < 0 || t > END_REAL) continue; const q = sampleAt(s.sub, s.size, oldF(t), cam); if (ok(q)) return q; }
-    return sampleAt(s.sub, s.size, oldF(rt), cam); }
-  const o = out as Sample; o.pts.forEach((p) => p.multiplyScalar(1 / ws)); o.anchor.multiplyScalar(1 / ws); void need; return o;
+    return sampleAt(s.sub, s.size, oldF(rt), cam);
+  }
+  const o = out as Sample;
+  o.pts.forEach((p) => p.multiplyScalar(1 / ws));
+  o.anchor.multiplyScalar(1 / ws);
+  o.pts.push(...envelope);
+  return o;
 }
 const countNon = (q: Sample, s: Setup) => (s.sub.some((x) => x.includes(':')) ? 1 : 0);
 function frameAt(s: Setup, rt: number, u: number, lt: number, shot: string) {
