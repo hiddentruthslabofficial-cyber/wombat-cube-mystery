@@ -88,10 +88,11 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
         // one ray is not a meaningful face block; require the same solid to cover
         // at least two samples. This keeps real wall/cart/person occlusion checks.
         const faceBlockers = new Map<Box, number>();
+        const cartBoxes = st.carts.map(cartBoxOf);
         const faceSamples = [q.eyes, q.head, q.cheekL.clone().lerp(q.head, 0.35), q.cheekR.clone().lerp(q.head, 0.35)];
         for (const v of faceSamples) {
           for (const b of [...SET, ...CARS, ...MET]) if (!inside(V3v(st.people[i].p), b, 0.02) && segHits(c.p, v, b)) { faceBlockers.set(b, (faceBlockers.get(b) ?? 0) + 1); break; }
-          st.carts.forEach((ct) => { const b = cartBoxOf(ct); if (segHits(c.p, v, b, 0.25)) faceBlockers.set(b, (faceBlockers.get(b) ?? 0) + 1); });
+          cartBoxes.forEach((b) => { if (segHits(c.p, v, b, 0.25)) faceBlockers.set(b, (faceBlockers.get(b) ?? 0) + 1); });
         }
         for (const [b, hits] of faceBlockers) if (hits >= 2) add('OCCL', `${arg} face behind ${b[6]}`);
         const ep = P(q.eyes), dEye = q.eyes.distanceTo(c.p);
