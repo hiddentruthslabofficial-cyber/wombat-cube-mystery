@@ -58,7 +58,10 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
     st.carts.forEach((ct) => { if (inside(c.p, cartBoxOf(ct), 0.02)) add('CAMIN', 'camera inside a cart'); });
     const CARS: Box[] = st.cars.map((k, j) => { const r = k.ry ?? 0, hx = Math.abs(2.16 * Math.cos(r)) + Math.abs(0.95 * Math.sin(r)), hz = Math.abs(2.16 * Math.sin(r)) + Math.abs(0.95 * Math.cos(r)); return [k.p[0] - hx, k.p[0] + hx, 0, 1.6, k.p[2] - hz, k.p[2] + hz, 'car ' + j] as Box; });
     for (const b of CARS) if (inside(c.p, b, 0.05)) add('CAMIN', `camera inside ${b[6]}`);
-    if (moving) continue;   // takes v4: travelling between two subjects - only the camera-position checks apply
+    // During a move the camera is intentionally between two subjects. Validate the
+    // destination framing in the final 20% of the move, then validate every held frame.
+    const moveDuration = s.dur ?? (s.move === 'whip' ? 0.3 : 0.8);
+    if (moving && lt < moveDuration * 0.8) continue;
     const MET: Box[] = st.meters.map((m, j) => [m.p[0] - 0.12, m.p[0] + 0.12, 0, 1.45, m.p[2] - 0.1, m.p[2] + 0.1, 'meter ' + j] as Box);
     const subjChars = new Set<number>(); const subjCarts = new Set<number>();
     const single = s.sub.length === 1 && !s.sub[0].includes(':');
@@ -81,11 +84,17 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
           if (w > tgt * 1.5 && !s.ecu) add('SIZE', `${arg} head ${(w * 100).toFixed(0)}% of width > target ${(tgt * 100).toFixed(0)}%`);
           const cx = (P(q.cheekR).x + P(q.cheekL).x) / 2; if (Math.abs(cx - (s.sx ?? 0)) > 0.3) add('OFFC', `${arg} head centre x=${cx.toFixed(2)}`); }
         if (s.size === 'CU' || s.size === 'MCU') for (const [n, v] of [['eyes', q.eyes], ['mouth', q.mouth]] as [string, THREE.Vector3][]) { const y = P(v).y; if (y > -0.47 && y < -0.34) add('CAPT', `${arg} ${n} under caption (y=${y.toFixed(2)})`); }
-        // occlusion of the face
-        for (const v of [q.eyes, q.head, q.cheekL.clone().lerp(q.head, 0.35), q.cheekR.clone().lerp(q.head, 0.35)]) {   // centre + both sides of the face
-          for (const b of [...SET, ...CARS, ...MET]) if (!inside(V3v(st.people[i].p), b, 0.02) && segHits(c.p, v, b)) { add('OCCL', `${arg} face behind ${b[6]}`); break; }
-          st.carts.forEach((ct, j) => { if (segHits(c.p, v, cartBoxOf(ct), 0.25)) add('OCCL', `${arg} face behind cart ${j}`); });
+        // Face occlusion is sampled at four points. A single thin pole crossing
+        // one ray is not a meaningful face block; require the same solid to cover
+        // at least two samples. This keeps real wall/cart/person occlusion checks.
+        const faceBlockers = new Map<Box, number>();
+        const cartBoxes = st.carts.map(cartBoxOf);
+        const faceSamples = [q.eyes, q.head, q.cheekL.clone().lerp(q.head, 0.35), q.cheekR.clone().lerp(q.head, 0.35)];
+        for (const v of faceSamples) {
+          for (const b of [...SET, ...CARS, ...MET]) if (!inside(V3v(st.people[i].p), b, 0.02) && segHits(c.p, v, b)) { faceBlockers.set(b, (faceBlockers.get(b) ?? 0) + 1); break; }
+          cartBoxes.forEach((b) => { if (segHits(c.p, v, b, 0.25)) faceBlockers.set(b, (faceBlockers.get(b) ?? 0) + 1); });
         }
+        for (const [b, hits] of faceBlockers) if (hits >= 2) add('OCCL', `${arg} face behind ${b[6]}`);
         const ep = P(q.eyes), dEye = q.eyes.distanceTo(c.p);
         st.people.forEach((o, j) => { if (j === i) return; const r = charPts(o, f, c.p, vel[j]); if (r.head.distanceTo(c.p) > dEye - 0.15) return; const fw = new THREE.Vector3(); cam.getWorldDirection(fw); if (r.head.clone().sub(c.p).dot(fw) < 0.2) return;
           // occluder silhouette: head ellipse + torso box (stick arms / legs are too thin to hide a face)
@@ -104,6 +113,21 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
         const b = cartBoxOf(ct); for (const x of [b[0], b[1]]) for (const y of [b[2], b[3]]) for (const z of [b[4], b[5]]) grow(P(new THREE.Vector3(x, y, z)));
         const ctr = new THREE.Vector3(ct.p[0], 0.6, ct.p[2]); const pn = P(ctr); if (!isIn(pn)) add('CROP', `cart ${j} centre out`);
         for (const sb of SET) if (segHits(c.p, ctr, sb, 0.3)) { add('OCCL', `cart ${j} behind ${sb[6]}`); break; }
+      } else if (k === 'prop' && arg === 'phone') {
+        // Phone exists either as a staged world prop or as the character rig's held prop.
+        let ctr: THREE.Vector3 | undefined;
+        if (st.phones?.[0]) ctr = new THREE.Vector3(...st.phones[0].p);
+        else {
+          const holder = st.people.findIndex((p) => p.heldProp === 'phone');
+          if (holder >= 0) ctr = charPts(st.people[holder], f, c.p, vel[holder]).handR.clone();
+        }
+        if (!ctr) add('MISS', 'phone prop missing from staging and hands');
+        else {
+          const h = [0.14, 0.22, 0.055], pn = P(ctr); grow(pn);
+          if (!isIn(pn, 0.05)) add('CROP', 'prop:phone centre out');
+          for (const d of [[h[0], 0, 0], [-h[0], 0, 0], [0, h[1], 0], [0, -h[1], 0]]) grow(P(ctr.clone().add(new THREE.Vector3(d[0], d[1], d[2]))));
+          for (const sb of [...SET, ...CARS.filter((b) => !inside(ctr!, b, 0.3))]) if (segHits(c.p, ctr, sb, 0.3)) { add('OCCL', `prop:phone behind ${sb[6]}`); break; }
+        }
       } else {
         const [pp, h] = propBox(k, arg);
         const ctr = new THREE.Vector3(...pp), pn = P(ctr); if (!isIn(pn, 0.05)) add('CROP', `${sub} centre out`);
@@ -136,10 +160,32 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
       const cx = (bb[0] + bb[1]) / 2; if (Math.abs(cx - (s.sx ?? 0)) > 0.35) add('OFFC', `subject box centre x=${cx.toFixed(2)}`); }
   }
   // a moving person crossing in front of the subject is a wipe: fine if it lasts < 5 frames (~0.17 s); longer = OCCL
-  const runs = new Map<string, Issue[]>(); for (const i of out.filter((x) => x.kind === 'OCCLP')) { const k = i.key + i.msg; if (!runs.has(k)) runs.set(k, []); runs.get(k)!.push(i); }
-  const keep = new Set<Issue>();
-  for (const l of runs.values()) { let a = 0; for (let b = 1; b <= l.length; b++) if (b === l.length || l[b].f - l[b - 1].f > step) { if ((l[b - 1].f - l[a].f) / step + 1 >= 5) for (let q = a; q < b; q++) keep.add(l[q]); a = b; } }
-  return out.filter((x) => x.kind !== 'OCCLP' || keep.has(x)).map((x) => (x.kind === 'OCCLP' ? {...x, kind: 'OCCL'} : x));
+  const keepRuns = (kind: string) => {
+    const runs = new Map<string, Issue[]>();
+    for (const issue of out.filter((x) => x.kind === kind)) {
+      const k = issue.key + issue.msg;
+      if (!runs.has(k)) runs.set(k, []);
+      runs.get(k)!.push(issue);
+    }
+    const keep = new Set<Issue>();
+    for (const line of runs.values()) {
+      let a = 0;
+      for (let b = 1; b <= line.length; b++) {
+        if (b === line.length || line[b].f - line[b - 1].f > step) {
+          if ((line[b - 1].f - line[a].f) / step + 1 >= 5) for (let q = a; q < b; q++) keep.add(line[q]);
+          a = b;
+        }
+      }
+    }
+    return keep;
+  };
+  const keepOcc = keepRuns('OCCLP');
+  // A brief foreground crossing is a natural wipe, not a persistent block.
+  // Apply the same >=5 sampled-frame persistence rule used for passing-person occlusion.
+  const keepFg = keepRuns('FGBLOCK');
+  return out.filter((x) => x.kind !== 'OCCLP' || keepOcc.has(x))
+    .filter((x) => x.kind !== 'FGBLOCK' || keepFg.has(x))
+    .map((x) => (x.kind === 'OCCLP' ? {...x, kind: 'OCCL'} : x));
 }
 
 /** camera smoothness per setup, same metric as the reference study (tools/refjit.py): image motion of the static world at

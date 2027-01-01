@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  parallel-scene-checks:
+  parallel-static-checks:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -35,9 +35,13 @@ jobs:
           cache-dependency-path: animated-shorts-kit/code/package-lock.json
       - run: npm ci
       - name: Typecheck scene code
-        run: npm run typecheck:cinematic
-      - name: Check scene and camera gates
-        run: npm run check:cinematic -- --scene-only
+        run: npm run typecheck:all-stories
+      - name: Run lightweight checks from the same dependency install
+        run: |
+          python3 -m py_compile src/engine/tools/generate_voice.py src/engine/tools/analyze_video.py src/engine/tools/sheet.py
+          npm ls --depth=0
+          python3 -c "from pathlib import Path; s=Path('src/videos/02_wombat_v1/script.txt').read_text(); assert len(s.split()) >= 40, 'script has fewer than 40 words'"
+          python3 -c "from pathlib import Path; assert 'END_REAL' in Path('src/videos/02_wombat_v1/timeline.ts').read_text(), 'missing duration configuration'"
 
   story-beat-audit:
     runs-on: ubuntu-latest
@@ -48,18 +52,22 @@ jobs:
           python3 - <<'PY'
           import re
           from pathlib import Path
-          text = Path('animated-shorts-kit/code/src/videos/02_wombat_v1/script.txt').read_text()
-          lines = [line.strip() for line in text.splitlines() if line.strip()]
-          labels = []
-          for line in lines:
-              m = re.fullmatch(r'\[([a-z]+)\]\s*(\S.*)', line)
-              if not m:
-                  raise SystemExit('Invalid or empty story beat: ' + line)
-              labels.append(m.group(1))
+          root = Path('animated-shorts-kit/code/src/videos')
+          stories = sorted(p for p in root.iterdir() if p.is_dir() and (p / 'script.txt').is_file())
+          if not stories:
+              raise SystemExit('No production story scripts found.')
           expected = ['hook', 'setup', 'pressure', 'rescue', 'reveal', 'payoff']
-          if labels != expected:
-              raise SystemExit('Story beat order mismatch: ' + str(labels))
-          print('Story beat structure verified; visual storytelling still requires QA.')
+          for story in stories:
+              lines = [line.strip() for line in (story / 'script.txt').read_text().splitlines() if line.strip()]
+              labels = []
+              for line in lines:
+                  m = re.fullmatch(r'\[([a-z]+)\]\s*(\S.*)', line)
+                  if not m:
+                      raise SystemExit(f'{story.name}: invalid or empty story beat: {line}')
+                  labels.append(m.group(1))
+              if labels != expected:
+                  raise SystemExit(f'{story.name}: story beat order mismatch: {labels}')
+              print(f'{story.name}: story beat structure verified; visual storytelling still requires QA.')
           PY
 
   cinematic-checks:
@@ -84,18 +92,33 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install FFmpeg and free Kokoro TTS
+      - name: Install FFmpeg only when missing
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-          python -m pip install --upgrade pip
-          python -m pip install --no-cache-dir kokoro-onnx==0.6.1 soundfile numpy pillow
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          else
+            ffmpeg -version | head -n 1
+          fi
 
-      - name: Download and verify open Kokoro male voice model
+      - name: Install cached Kokoro TTS dependencies
+        run: python -m pip install -r requirements-ci.txt
+
+      - name: Restore cached Kokoro voice models
+        uses: actions/cache@v4
+        with:
+          path: |
+            animated-shorts-kit/code/models/kokoro-v1.0.fp16.onnx
+            animated-shorts-kit/code/models/voices-v1.0.bin
+          key: kokoro-v1.0-fp16-voices-v1.0
+
+      - name: Download missing Kokoro voice models and verify checksums
         run: |
           mkdir -p models
-          curl --fail --location --retry 3 -o models/kokoro-v1.0.fp16.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.fp16.onnx
-          curl --fail --location --retry 3 -o models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin
+          test -s models/kokoro-v1.0.fp16.onnx || curl --fail --location --retry 3 -o models/kokoro-v1.0.fp16.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.fp16.onnx
+          test -s models/voices-v1.0.bin || curl --fail --location --retry 3 -o models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin
+          echo "f3a290d384fbb27966d462905c71a46cef9e5fd00516b40df32a0b4afe77ac96  models/kokoro-v1.0.fp16.onnx" | sha256sum --check
+          echo "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  models/voices-v1.0.bin" | sha256sum --check
           echo "f3a290d384fbb27966d462905c71a46cef9e5fd00516b40df32a0b4afe77ac96  models/kokoro-v1.0.fp16.onnx" | sha256sum --check
           echo "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  models/voices-v1.0.bin" | sha256sum --check
 
@@ -112,7 +135,10 @@ jobs:
         run: npm run typecheck:cinematic
 
       - name: Cinematic scene and camera gates
-        run: npm run check:cinematic
+        run: npm run check:all-stories
+
+      - name: Verify generated production timeline
+        run: npm run check:voice-timeline
 
       - name: Render final cinematic Short
         run: npm run render:cinematic
@@ -139,38 +165,31 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  independent-quality-checks:
-    name: Quality check / ${{ matrix.task }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        task: [typescript, scene-gates, production-gates, voice-timeline, voice-tool-syntax, analysis-tool-syntax, sheet-tool-syntax, dependencies, script-format, duration-config]
-    defaults:
-      run:
-        working-directory: animated-shorts-kit/code
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: npm
-          cache-dependency-path: animated-shorts-kit/code/package-lock.json
-      - run: npm ci
-      - name: Run independent check
-        env:
-          TASK: ${{ matrix.task }}
+      - name: Enforce rendered camera-motion continuity
         run: |
-          case "$TASK" in
-            typescript) npm run typecheck:cinematic ;;
-            scene-gates) npm run check:cinematic -- --scene-only ;;
-            production-gates) npm run check:cinematic ;;
-            voice-timeline) npm run check:voice-timeline ;;
-            voice-tool-syntax) python3 -m py_compile src/engine/tools/generate_voice.py ;;
-            analysis-tool-syntax) python3 -m py_compile src/engine/tools/analyze_video.py ;;
-            sheet-tool-syntax) python3 -m py_compile src/engine/tools/sheet.py ;;
-            dependencies) npm ls --depth=0 ;;
-            script-format) python3 -c "from pathlib import Path; s=Path('src/videos/02_wombat_v1/script.txt').read_text(); assert len(s.split()) >= 40, 'script has fewer than 40 words'" ;;
-            duration-config) python3 -c "from pathlib import Path; assert 'END_REAL' in Path('src/videos/02_wombat_v1/timeline.ts').read_text(), 'missing duration configuration'" ;;
-            *) exit 1 ;;
-          esac
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          report = Path('out/frame-qa/motion.txt')
+          if not report.is_file():
+              raise SystemExit('Missing full-rate motion QA report; refusing release.')
+          failures = []
+          for line in report.read_text().splitlines():
+              if 'FREEZE' in line:
+                  failures.append('Unintended full-frame freeze lasting at least 1 second: ' + line)
+                  continue
+              if 'POP' not in line:
+                  continue
+              match = re.search(r'([0-9]+(?:\.[0-9]+)?)% of the frame jumped', line)
+              if not match:
+                  failures.append('Unparseable POP report line: ' + line)
+                  continue
+              jump = float(match.group(1))
+              if jump > 3.5:
+                  failures.append(f'Camera/scene pop {jump:.1f}% exceeds 3.5% limit: {line}')
+          if failures:
+              print('POST-RENDER VISUAL QA: FAIL')
+              print('\n'.join(failures))
+              raise SystemExit(1)
+          print('POST-RENDER VISUAL QA: PASS (no unexplained single-frame jump above 3.5%)')
+          PY

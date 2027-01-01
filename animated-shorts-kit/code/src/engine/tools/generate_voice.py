@@ -2,6 +2,7 @@
 """Generate a free, local Kokoro male narration WAV and model-derived word timings."""
 from __future__ import annotations
 import re
+import math
 from pathlib import Path
 import soundfile as sf
 from kokoro_onnx import Kokoro
@@ -74,6 +75,62 @@ def main() -> None:
     if len(spans) < 40:
         raise SystemExit(f"Only {len(spans)} timed words; production requires at least 40")
 
+    # Kokoro can report adjacent phoneme groups with a tiny boundary overlap.
+    # Split that overlap at its midpoint so the word timeline is monotonic while
+    # preserving both model-derived word centres. Large overlaps are not silently
+    # hidden: they indicate a timing/model problem and must stop production.
+    clean_spans = list(spans)
+    repaired = 0
+    for i in range(1, len(clean_spans)):
+        prev_start, prev_end = clean_spans[i - 1]
+        curr_start, curr_end = clean_spans[i]
+        overlap = prev_end - curr_start
+        if overlap > 0:
+            if overlap > 0.12:
+                raise SystemExit(
+                    f"Native word timing overlap {overlap:.3f}s before "
+                    f"{spoken_words[i]!r}; refusing to distort narration sync"
+                )
+            boundary = (prev_end + curr_start) / 2
+            clean_spans[i - 1] = (prev_start, boundary)
+            clean_spans[i] = (boundary, curr_end)
+            repaired += 1
+    # The gate requires the first spoken word to begin at or after t=0.
+    # Some native phoneme alignments include a tiny negative onset; clamp only
+    # that leading onset, and reject anything outside the safe tolerance.
+    if clean_spans and clean_spans[0][0] < 0:
+        if clean_spans[0][0] < -0.12:
+            raise SystemExit(
+                f"Native first-word onset {clean_spans[0][0]:.3f}s is outside safe tolerance"
+            )
+        clean_spans[0] = (0.0, clean_spans[0][1])
+        repaired += 1
+
+    # Validate again at the exact 4-decimal precision written to timeline.ts.
+    # This prevents serialization rounding from reintroducing an overlap.
+    rounded_spans = [(round(a, 4), round(b, 4)) for a, b in clean_spans]
+    for i in range(1, len(rounded_spans)):
+        prev_start, prev_end = rounded_spans[i - 1]
+        curr_start, curr_end = rounded_spans[i]
+        if curr_start < prev_end:
+            overlap = prev_end - curr_start
+            if overlap > 0.12:
+                raise SystemExit(
+                    f"Serialized word timing overlap {overlap:.4f}s before "
+                    f"{spoken_words[i]!r}"
+                )
+            boundary = round((prev_end + curr_start) / 2, 4)
+            rounded_spans[i - 1] = (prev_start, boundary)
+            rounded_spans[i] = (boundary, curr_end)
+            repaired += 1
+    if any(a < 0 or b <= a for a, b in rounded_spans):
+        raise SystemExit("Native word timing repair produced an invalid word span")
+    spans = rounded_spans
+
+    duration = len(audio) / sample_rate
+    if not 35.0 <= duration <= 58.0:
+        raise SystemExit(f"Narration duration {duration:.2f}s outside required 35–58s; refusing production timeline")
+
     # The previous rendered mix measured only -28.4 LUFS / -11.4 dBFS peak.
     # Apply conservative peak-safe gain so narration is intelligible on phones.
     source_peak = float(abs(audio).max())
@@ -106,7 +163,10 @@ def main() -> None:
 
     old_starts = {"hook": 0, "setup": 126, "pressure": 330, "rescue": 600, "reveal": 870, "payoff": 1050}
     warp_points = [(shot_real[k], old_starts[k] / 30.0) for k in old_starts]
-    warp_points.append((duration, 40.0))
+    # The composition runs on whole 30 fps frames. Keep the true audio end separate,
+    # but ceil the composition end so a rounded final word cannot exceed END_REAL.
+    timeline_end = math.ceil(duration * 30) / 30
+    warp_points.append((timeline_end, 40.0))
     if any(warp_points[i][0] >= warp_points[i+1][0] or warp_points[i][1] >= warp_points[i+1][1] for i in range(len(warp_points)-1)):
         raise SystemExit("Narration beat spacing cannot map safely to the existing six-scene staging")
 
@@ -124,7 +184,7 @@ export const CAPS: [number, number][] = [
 export const SHOT_START: Record<string, number> = {{hook:0, setup:126, pressure:330, rescue:600, reveal:870, payoff:1050}};
 export const SHOT_REAL: Record<string, number> = {{{", ".join(f"{k}:{v:.4f}" for k,v in shot_real.items())}}};
 export const WORDS_REAL = WORDS;
-export const END_REAL = {duration:.4f};
+export const END_REAL = {timeline_end:.4f};
 export const VOICE_END = {duration:.4f};
 export const WARP: [number, number][] = [
   {fmt_rows([(round(a,4), round(b,4)) for a,b in warp_points])}
@@ -139,7 +199,7 @@ export const warp = (t: number) => {{
 }};
 '''
     (STORY / "timeline.ts").write_text(timeline, encoding="utf-8")
-    print(f"VOICE_OK voice={VOICE} words={len(words_ts)} duration={duration:.2f}s gain={gain:.3f} wav={out_audio}")
+    print(f"VOICE_OK voice={VOICE} words={len(words_ts)} duration={duration:.2f}s gain={gain:.3f} repaired_overlaps={repaired} wav={out_audio}")
     print(f"TIMELINE_OK beats={shot_real}")
 
 if __name__ == "__main__":

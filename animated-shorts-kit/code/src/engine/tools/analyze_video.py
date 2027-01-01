@@ -16,8 +16,8 @@ def fail(msg):
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("video", type=Path, help="Rendered MP4 to inspect")
-p.add_argument("--min-seconds", type=float, default=30.0)
-p.add_argument("--max-seconds", type=float, default=60.0)
+p.add_argument("--min-seconds", type=float, default=35.0)
+p.add_argument("--max-seconds", type=float, default=58.0)
 p.add_argument("--width", type=int, default=1080, help="Expected video width")
 p.add_argument("--height", type=int, default=1920, help="Expected video height")
 args = p.parse_args()
@@ -64,7 +64,7 @@ if not audio:
 elif audio.get("codec_name") != "aac":
     errors.append("expected AAC audio")
 if not args.min_seconds <= duration <= args.max_seconds:
-    errors.append(f"duration must be between {args.min_seconds:g} and {args.max_seconds:g} seconds")
+    errors.append(f"duration must be between {args.min_seconds:g} and {args.max_seconds:g} seconds (production target: 35–58 seconds)")
 
 # Detect prolonged frozen frames and unintended full-black sections. These are
 # conservative technical alarms; visual/story QA still requires reviewing the rendered frames.

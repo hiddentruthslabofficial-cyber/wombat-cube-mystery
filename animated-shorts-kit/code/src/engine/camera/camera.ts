@@ -15,6 +15,7 @@ import {stage, velocities} from '../core/staging';
 import {computePose, PersonP} from '../chars/rig';
 import {SK, LOOKS, CART_K} from '../chars/charparts';
 import {TAKES, PROPS, KICKS, WHIPS, FLASHES} from '@story/takes';
+import {SOLIDS} from '@story/solids';
 import type {Size, Setup, Move, Take} from './takes_api';
 export type {Size, Setup, Move, Take};
 export {TAKES, PROPS, KICKS, WHIPS, FLASHES, oldF, realOf, span, shotEndReal, T};
@@ -74,8 +75,11 @@ export function charPts(c: PersonP, f: number, cam: THREE.Vector3, vel?: THREE.V
 // ---------------- subjects ----------------
 // 'goldman' etc = character (first of that look in the staging); 'cart:N' = N-th cart; 'hand:who' = right hand (+basket);
 // 'arms:who' = head + both hands; 'prop:name' = named set prop; 'pos:x,y,z,r' = literal point.
-export const propBox = (k: string, arg: string): [V3, V3] => { const [p, r] = k === 'prop' ? PROPS[arg] : [arg.split(',').slice(0, 3).map(Number) as V3, +arg.split(',')[3]];
-  return [p, typeof r === 'number' ? [r, r, r] : r]; };
+export const propBox = (k: string, arg: string): [V3, V3] => {
+  if (k === 'prop' && !PROPS[arg]) throw new Error(`Unknown static camera prop: ${arg}. Dynamic props must be sampled from stage().`);
+  const [p, r] = k === 'prop' ? PROPS[arg] : [arg.split(',').slice(0, 3).map(Number) as V3, +arg.split(',')[3]];
+  return [p, typeof r === 'number' ? [r, r, r] : r];
+};
 type Sample = {pts: THREE.Vector3[]; anchor: THREE.Vector3; head?: CharPts; nChar: number};
 const cartBox = (c: {p: V3; ry?: number; sc?: number}) => { const r = c.ry ?? 0, o: THREE.Vector3[] = [], k = (c.sc ?? 1) * CART_K;
   for (const x of [-0.33 * k, 0.33 * k]) for (const z of [-0.24 * k, 0.24 * k]) for (const y of [0, 1.05 * k]) o.push(V(c.p[0] + x * Math.cos(r) + z * Math.sin(r), y, c.p[2] - x * Math.sin(r) + z * Math.cos(r)));
@@ -108,6 +112,22 @@ function sampleAt(sub: string[], size: Size, f: number, cam: THREE.Vector3): Sam
       for (const y of [0, 1.45]) for (const d of [-0.14, 0.14]) pts.push(V(c.p[0] + d, y, c.p[2]), V(c.p[0], y, c.p[2] + d));
       anchor.add(V(c.p[0], 1.0, c.p[2])); na++;
     } else if (k === 'cart') { const c = st.carts[+arg]; if (!c) continue; const b = cartBox(c); pts.push(...b); anchor.add(V(c.p[0], 0.55 * (c.sc ?? 1) * CART_K, c.p[2])); na++; }
+    else if (k === 'prop' && arg === 'phone') {
+      // Dynamic phone subject: track the staged phone while it is on the ground,
+      // then track the character's wrist after the shared rig takes possession.
+      let center: THREE.Vector3 | null = st.phones[0] ? V(...st.phones[0].p) : null;
+      if (!center) {
+        const i = st.people.findIndex((p) => p.heldProp === 'phone');
+        if (i >= 0) center = charPts(st.people[i], f, cam, vel[i]).handR.clone();
+      }
+      if (center) {
+        // Match the actual 0.12 × 0.22 × 0.025 m phone mesh, with a small framing margin.
+        // The old bounds doubled the phone's real size and made CU inserts fill/crop the frame.
+        const h = [0.07, 0.12, 0.02];
+        for (const d of [[h[0], 0, 0], [-h[0], 0, 0], [0, h[1], 0], [0, -h[1], 0], [0, 0, h[2]], [0, 0, -h[2]]]) pts.push(center.clone().add(V(d[0], d[1], d[2])));
+        anchor.add(center); na++;
+      }
+    }
     else { const [p, h] = propBox(k, arg);
       for (const d of [[h[0], 0, 0], [-h[0], 0, 0], [0, h[1], 0], [0, -h[1], 0], [0, 0, h[2]], [0, 0, -h[2]]]) pts.push(V(p[0] + d[0], p[1] + d[1], p[2] + d[2]));
       anchor.add(V(...p)); na++; }
@@ -275,6 +295,259 @@ export function camAt(rt: number): Cam {
   for (let q = -n; q <= n; q++) { const t = cl(rt + q / 30, tk.t0, tk.t1 - 1 / 30), w = n + 1 - Math.abs(q), z = solvedAt(t);
     p.addScaledVector(z.p, w); fwd.addScaledVector(z.fwd, w); fovS += z.fov * w; anchor.addScaledVector(z.anchor, w); ws += w; }
   p.multiplyScalar(1 / ws); fwd.normalize(); anchor.multiplyScalar(1 / ws);
+  // A tripod pan keeps its optical axis, but its fixed camera position must
+  // still remain outside solid set geometry. If the solved tripod point lands
+  // inside a facade, slide the camera toward the subject just before the first
+  // solid boundary. Translate along the sight ray without changing its aim;
+  // compensate FOV for the shorter distance so framing scale stays stable.
+  if (s.pan) {
+    const sight = p.clone().sub(anchor);
+    const distance = sight.length();
+    if (distance > 0.001) {
+      const direction = sight.clone().normalize();
+      let limit = distance;
+      for (const solid of SOLIDS) {
+        const [x0, x1, y0, y1, z0, z1] = solid;
+        const box = new THREE.Box3(V(x0, y0, z0), V(x1, y1, z1));
+        if (!box.containsPoint(p) || box.containsPoint(anchor)) continue;
+        const hit = new THREE.Ray(anchor.clone(), direction).intersectBox(box, new THREE.Vector3());
+        if (!hit) continue;
+        const d = hit.distanceTo(anchor);
+        if (d > 0.08 && d < limit) limit = Math.max(0.3, d - 0.24);
+      }
+      if (limit < distance) {
+        const baseFov = fovS / ws;
+        p.copy(anchor).addScaledVector(direction, limit);
+        const ratio = limit / distance;
+        fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) / ratio) / D2R * ws;
+      }
+    }
+  } else {
+  // Shared camera clearance: keep the sightline to the subject clear of staged vehicles.
+  // Apply after operator smoothing so every story using this engine benefits.
+  // Vehicle bounds match the dimensions used by sampleAt above.
+  const st = stage(oldF(rt));
+  const sight = p.clone().sub(anchor);
+  const distance = sight.length();
+  if (distance > 0.001) {
+    const direction = sight.clone().normalize();
+    let limit = distance;
+    const check = (center: V3, angle: number, half: V3, height: number) => {
+      // Transform the segment into the obstacle's local coordinate system.
+      const c = Math.cos(angle), sn = Math.sin(angle);
+      const local = (v: THREE.Vector3) => V(v.x * c - v.z * sn, v.y, v.x * sn + v.z * c);
+      const origin = local(anchor.clone().sub(V(center[0], height, center[2])));
+      const dir = local(direction);
+      const box = new THREE.Box3(V(-half[0], -half[1], -half[2]), V(half[0], half[1], half[2]));
+      // Ignore a box containing the subject anchor: moving the camera cannot
+      // resolve that case safely; the staging/QA checks must handle it.
+      if (box.containsPoint(origin)) return;
+      const hit = new THREE.Ray(origin, dir).intersectBox(box, new THREE.Vector3());
+      if (hit) {
+        const d = hit.distanceTo(origin);
+        if (d < limit) limit = Math.max(0.3, d - 0.2);
+      }
+    };
+    for (const car of st.cars) check(car.p, car.ry ?? 0, [2.1, 0.83, 0.9], 0.83);
+    for (const cart of st.carts) {
+      const k = (cart.sc ?? 1) * CART_K;
+      check(cart.p, cart.ry ?? 0, [0.33 * k, 0.525 * k, 0.24 * k], 0.525 * k);
+    }
+    // Static scene props share the same bounds as subject framing. These are
+    // centered world-space half extents, not ground-level positions.
+    for (const [center, radius] of Object.values(PROPS)) {
+      const half: V3 = typeof radius === 'number' ? [radius, radius, radius] : radius;
+      if (half.every(v => Number.isFinite(v) && v > 0) && center.every(Number.isFinite)) {
+        check(center, 0, half, center[1]);
+      }
+    }
+    // Static set geometry (buildings, facades, towers, parked cars and street furniture)
+    // is part of the shared camera-clearance solve too. Keep the camera on the subject
+    // side of the first solid hit instead of allowing a framing solution to pass through it.
+    const worldRay = new THREE.Ray(anchor.clone(), direction.clone());
+    for (const solid of SOLIDS) {
+      const [x0, x1, y0, y1, z0, z1] = solid;
+      const box = new THREE.Box3(V(x0, y0, z0), V(x1, y1, z1));
+      if (box.containsPoint(anchor)) continue;
+      const hit = worldRay.intersectBox(box, new THREE.Vector3());
+      if (!hit) continue;
+      const d = hit.distanceTo(anchor);
+      if (d > 0.08 && d < limit) limit = Math.max(0.3, d - 0.24);
+    }
+    // Parking meters are also staged obstacles, not just camera subjects.
+    for (const meter of st.meters) check(meter.p, 0, [0.14, 0.725, 0.14], meter.p[1] + 0.725);
+    if (limit < distance) {
+      // Moving the camera forward to clear an obstacle changes subject scale.
+      // Compensate the vertical FOV by the same distance ratio so the shared
+      // clearance solve cannot silently turn a safe full shot into a face crop.
+      const baseFov = fovS / ws;
+      const clearanceRatio = limit / distance;
+      p.copy(anchor).addScaledVector(direction, limit);
+      // Clearance changes camera position; re-aim at the same subject anchor.
+      // Keeping the pre-clearance operator direction here creates parallax drift
+      // and can project a centered subject far outside the frame.
+      fwd.copy(anchor).sub(p).normalize();
+      fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) / clearanceRatio) / D2R * ws;
+    }
+  }
+  }
+
+  // Final camera-position invariant shared by every take, including tripod pans.
+  // Ray clearance alone can miss a camera that starts inside a solid (for example
+  // after operator smoothing or a fixed-pan solve). Move it along the sightline
+  // toward its subject until it is just outside every blocking volume.
+  const stageNow = stage(oldF(rt));
+  const cameraInside = (point: THREE.Vector3) => {
+    for (const solid of SOLIDS) {
+      const [x0, x1, y0, y1, z0, z1] = solid;
+      if (new THREE.Box3(V(x0, y0, z0), V(x1, y1, z1)).containsPoint(point)) return true;
+    }
+    for (const car of stageNow.cars) {
+      const angle = car.ry ?? 0, c = Math.cos(angle), sn = Math.sin(angle);
+      const dx = point.x - car.p[0], dz = point.z - car.p[2];
+      const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+      if (Math.abs(lx) < 2.1 && Math.abs(point.y - 0.83) < 0.83 && Math.abs(lz) < 0.9) return true;
+    }
+    for (const meter of stageNow.meters) {
+      if (Math.abs(point.x - meter.p[0]) < 0.14 && point.y > 0 && point.y < 1.45 && Math.abs(point.z - meter.p[2]) < 0.14) return true;
+    }
+    return false;
+  };
+  if (cameraInside(p) && !cameraInside(anchor)) {
+    const oldDistance = p.distanceTo(anchor);
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 22; i++) {
+      const mid = (lo + hi) / 2;
+      if (cameraInside(p.clone().lerp(anchor, mid))) lo = mid;
+      else hi = mid;
+    }
+    p.lerp(anchor, Math.min(1, hi + 0.003));
+    const newDistance = p.distanceTo(anchor);
+    if (oldDistance > 0.001) {
+      const baseFov = fovS / ws;
+      fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * oldDistance / newDistance) / D2R * ws;
+    }
+    fwd.copy(anchor).sub(p).normalize();
+  }
+  // Shared character-head clearance invariant. Camera interpolation (especially a dolly
+  // between two differently framed subjects) can cut through a head even when both
+  // endpoint framings are valid. Push the solved camera out of every character head
+  // envelope after operator smoothing, then re-aim and compensate FOV to preserve scale.
+  const clearanceStage = stage(oldF(rt));
+  const clearanceVel = velocities(oldF(rt), clearanceStage);
+  const preClearDistance = p.distanceTo(anchor);
+  for (let pass = 0; pass < 4; pass++) {
+    let moved = false;
+    clearanceStage.people.forEach((person, i) => {
+      const head = charPts(person, oldF(rt), p, clearanceVel[i]).head;
+      const delta = p.clone().sub(head);
+      const d = delta.length();
+      if (d >= 0.56) return;
+      const away = d > 1e-5 ? delta.multiplyScalar(1 / d) : p.clone().sub(anchor).normalize();
+      if (away.lengthSq() < 1e-8) away.set(0, 0, 1);
+      p.addScaledVector(away, 0.56 - d + 0.015);
+      moved = true;
+    });
+    if (!moved) break;
+  }
+  const clearDistance = p.distanceTo(anchor);
+  if (clearDistance > 0.001 && preClearDistance > 0.001) {
+    fwd.copy(anchor).sub(p).normalize();
+    // Moving the camera away from a head should not enlarge the subject in frame.
+    const baseFov = fovS / ws;
+    fovS = 2 * Math.atan(Math.tan(baseFov * D2R / 2) * clearDistance / preClearDistance) / D2R * ws;
+  }
+  // Engine-wide actor-occlusion resolver: authored framing may centre a subject while
+  // another character's head/torso sits directly over the subject's face. The scene gate
+  // detects this, but detection alone leaves every story author to patch individual angles.
+  // When a subject face is blocked, orbit the camera around the same anchor (smallest safe
+  // change first) and keep the same camera distance/FOV. This is shared by every story.
+  const actorSubjects = s.sub
+    .filter((name) => !name.includes(':'))
+    .map((name) => findPerson(clearanceStage, name))
+    .filter((index) => index >= 0);
+  if (actorSubjects.length > 0) {
+    const cameraFor = (position: THREE.Vector3) => {
+      const test = new THREE.PerspectiveCamera(40, ASPECT, 0.05, 80);
+      test.position.copy(position);
+      test.up.set(0, 1, 0);
+      test.lookAt(anchor);
+      test.fov = fovS / ws;
+      test.updateProjectionMatrix();
+      test.updateMatrixWorld(true);
+      return test;
+    };
+    const poseCost = (position: THREE.Vector3) => {
+      for (const solid of SOLIDS) {
+        const [x0, x1, y0, y1, z0, z1] = solid;
+        if (new THREE.Box3(V(x0, y0, z0), V(x1, y1, z1)).containsPoint(position)) {
+          return {blocked: 0, cropped: 0, setBlocked: 1, cost: 1e12};
+        }
+      }
+      const test = cameraFor(position);
+      const forward = new THREE.Vector3(); test.getWorldDirection(forward);
+      let blocked = 0, cropped = 0, setBlocked = 0;
+      for (const targetIndex of actorSubjects) {
+        const target = clearanceStage.people[targetIndex];
+        const targetPts = charPts(target, oldF(rt), position, clearanceVel[targetIndex]);
+        const eye = targetPts.eyes.clone().project(test);
+        for (const point of [targetPts.top, targetPts.chin, targetPts.cheekL, targetPts.cheekR, targetPts.eyes, targetPts.mouth]) {
+          const projected = point.clone().project(test);
+          if (projected.z >= 1 || Math.abs(projected.x) > 0.98 || Math.abs(projected.y) > 0.98) cropped++;
+        }
+        // Match the production framing gate's person silhouette test so the resolver
+        // anticipates the exact face-behind-person failure instead of guessing from distance.
+        for (let otherIndex = 0; otherIndex < clearanceStage.people.length; otherIndex++) {
+          if (otherIndex === targetIndex) continue;
+          const other = clearanceStage.people[otherIndex];
+          const nearer = charPts(other, oldF(rt), position, clearanceVel[otherIndex]);
+          const eyeDistance = targetPts.eyes.distanceTo(position);
+          if (nearer.head.distanceTo(position) > eyeDistance - 0.15) continue;
+          if (nearer.head.clone().sub(position).dot(forward) < 0.2) continue;
+          const hc = nearer.head.clone().project(test), hl = nearer.cheekL.clone().project(test), hr = nearer.cheekR.clone().project(test);
+          const top = nearer.top.clone().project(test), chin = nearer.chin.clone().project(test);
+          const rx = Math.abs(hr.x - hl.x) / 2, ry = Math.max(1e-4, (top.y - chin.y) / 2);
+          const inHead = hc.z < 1 && ((eye.x - hc.x) / Math.max(rx, 1e-4)) ** 2 + ((eye.y - (top.y + chin.y) / 2) / ry) ** 2 < 1;
+          const shoulders = nearer.shoulders.clone().project(test), hips = nearer.hips.clone().project(test), bodyWidth = rx * 0.75;
+          const inBody = shoulders.z < 1 && Math.abs(eye.x - (shoulders.x + hips.x) / 2) < bodyWidth && eye.y < shoulders.y && eye.y > hips.y - 0.05;
+          if (inHead || inBody) blocked++;
+        }
+        // Do not solve a human overlap by moving the shot behind a wall or facade.
+        const segment = targetPts.eyes.clone().sub(position), segmentLength = segment.length();
+        if (segmentLength > 0.08) {
+          const ray = new THREE.Ray(position, segment.clone().normalize());
+          for (const solid of SOLIDS) {
+            const [x0, x1, y0, y1, z0, z1] = solid;
+            const box = new THREE.Box3(V(x0, y0, z0), V(x1, y1, z1));
+            if (box.containsPoint(targetPts.eyes)) continue;
+            const hit = ray.intersectBox(box, new THREE.Vector3());
+            if (hit && hit.distanceTo(position) < segmentLength - 0.08) { setBlocked++; break; }
+          }
+        }
+      }
+      return {blocked, cropped, setBlocked, cost: setBlocked * 1e9 + blocked * 1e6 + cropped * 1e3};
+    };
+    const currentPose = poseCost(p);
+    if (currentPose.blocked > 0 || currentPose.setBlocked > 0) {
+      const delta = p.clone().sub(anchor), horizontal = Math.hypot(delta.x, delta.z);
+      if (horizontal > 0.05) {
+        const baseHeading = Math.atan2(delta.z, delta.x), offsets = [15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90, 105, -105, 120, -120, 135, -135, 150, -150, 165, -165, 180];
+        let bestPosition = p.clone(), bestCost = currentPose.cost;
+        for (const offset of offsets) {
+          const heading = baseHeading + offset * D2R;
+          const candidate = V(anchor.x + Math.cos(heading) * horizontal, p.y, anchor.z + Math.sin(heading) * horizontal);
+          const score = poseCost(candidate);
+          const cost = score.cost + Math.abs(offset) * 0.01;
+          if (cost < bestCost) { bestCost = cost; bestPosition = candidate; }
+          if (score.blocked === 0 && score.cropped === 0 && score.setBlocked === 0) break;
+        }
+        if (bestPosition.distanceToSquared(p) > 1e-8) {
+          p.copy(bestPosition);
+          fwd.copy(anchor).sub(p).normalize();
+        }
+      }
+    }
+  }
   const F = {fov: fovS / ws, anchor};
   const l = p.clone().addScaledVector(fwd, 10);
   const roll = ((s.roll ?? 0) + ((s.roll1 ?? s.roll ?? 0) - (s.roll ?? 0)) * easeF(s.ease, moving ? 0 : 1)) * D2R;

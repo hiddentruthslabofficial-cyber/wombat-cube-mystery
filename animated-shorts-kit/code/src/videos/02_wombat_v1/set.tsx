@@ -2,8 +2,7 @@
 import React from 'react';
 import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
-import {useMats, Set, type Mats} from '../../engine/kits/grocery/store';
-import {Town, StreetClock} from '../../engine/kits/downtown/town';
+import {useMats, type Mats} from '../../engine/kits/grocery/store';
 import {Car} from '../../engine/kits/downtown/street';
 import type {Stage, BasketP} from './stage';
 
@@ -41,7 +40,16 @@ export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'audio/
 export const useSetData = () => useMats();
 type P = {d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 export const SetBefore: React.FC<P> = ({d, f, st, tod}) => (<>
-  <Set m={d} f={f} /><Town tod={tod} /><StreetClock hours={st.clock} />
+  {/* Open sidewalk stage: avoid repeated storefront facades in every reverse angle. */}
+  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 40]} receiveShadow>
+    <planeGeometry args={[120, 100]} /><primitive object={d.street} attach="material" />
+  </mesh>
+  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.08, 7.5]} receiveShadow>
+    <planeGeometry args={[120, 18]} /><primitive object={d.walk} attach="material" />
+  </mesh>
+  <mesh position={[0, 0.02, -1.55]} receiveShadow>
+    <boxGeometry args={[120, 0.18, 0.18]} /><meshToonMaterial color="#b8ad98" />
+  </mesh>
   {st.cars.map((c, i) => <Car key={i} c={c} />)}
 </>);
 const PhoneProp: React.FC<{p: [number,number,number]; ry?: number; tilt?: number}> = ({p,ry=0,tilt=0}) => {
