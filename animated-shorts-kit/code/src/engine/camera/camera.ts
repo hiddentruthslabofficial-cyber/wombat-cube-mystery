@@ -613,7 +613,7 @@ export function camAt(rt: number): Cam {
       const projected = point.clone().project(compositionCam);
       return Math.max(m, Math.abs(projected.x), Math.abs(projected.y));
     }, 0);
-    const safeScale = maxExtent > 1e-6 ? 0.97 / maxExtent : 1;
+    const safeScale = maxExtent > 1e-6 ? 0.92 / maxExtent : 1;
     const desiredScale = actorSubjects.length === 1 && SINGLE[s.size] && measuredHeadWidth > 1e-6
       ? Math.min(1.35, SINGLE[s.size]![0] / measuredHeadWidth)
       : 1;
