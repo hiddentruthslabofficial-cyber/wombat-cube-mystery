@@ -341,7 +341,10 @@ export function camAt(rt: number): Cam {
   let p = V(0, 0, 0), fwd = V(0, 0, 0), fovS = 0, anchor = V(0, 0, 0), ws = 0;
   for (let q = -n; q <= n; q++) { const t = cl(rt + q / 30, tk.t0, tk.t1 - 1 / 30), w = n + 1 - Math.abs(q), z = solvedAt(t);
     p.addScaledVector(z.p, w); fwd.addScaledVector(z.fwd, w); fovS += z.fov * w; anchor.addScaledVector(z.anchor, w); ws += w; }
-  p.multiplyScalar(1 / ws); fwd.normalize(); anchor.multiplyScalar(1 / ws);
+  p.multiplyScalar(1 / ws); anchor.multiplyScalar(1 / ws);
+  // Averaging camera directions independently from the averaged subject aim creates lateral framing drift.
+  // Re-aim at the smoothed anchor so temporal smoothing preserves the authored screen placement.
+  fwd.copy(anchor).sub(p).normalize();
   // A tripod pan keeps its optical axis, but its fixed camera position must
   // still remain outside solid set geometry. If the solved tripod point lands
   // inside a facade, slide the camera toward the subject just before the first
